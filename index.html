@@ -16,39 +16,47 @@ body {
     margin:0 auto;
 }
 
+h1 {
+    font-size:26px;
+    text-align:center;
+    margin-bottom:30px;
+    font-weight:bold;
+}
+
+h2 {
+    font-size:20px;
+    margin:30px 0 15px;
+    font-weight:normal;
+}
+
 .fila {
     display:flex;
     justify-content:space-between;
-    margin-bottom:20px;
-    gap:15px;
+    margin-bottom:15px;
+    gap:12px;
 }
 
-.grupo {width:48%;}
+.campo {width:48%;}
 
 label {
     display:block;
-    font-size:22px;
-    margin-bottom:8px;
+    font-size:20px;
+    margin-bottom:6px;
 }
 
 input, select {
     width:100%;
     padding:12px 10px;
-    font-size:20px;
+    font-size:18px;
     border:none;
     border-radius:4px;
     background:#fff;
     color:#000;
 }
 
-.titulo-seccion {
-    font-size:22px;
-    margin:30px 0 15px;
-}
-
-.area-botones {
+.area-imagen {
     text-align:center;
-    margin-top:30px;
+    margin:30px 0;
 }
 
 .btn-cargar {
@@ -56,20 +64,21 @@ input, select {
     color:#fff;
     border:none;
     border-radius:50px;
-    font-size:26px;
-    padding:15px 60px;
+    font-size:24px;
+    padding:15px 50px;
     cursor:pointer;
 }
 
 .texto-sin-img {
-    font-size:24px;
-    margin:20px 0;
+    font-size:22px;
+    margin:15px 0;
+    color:#ccc;
 }
 
 #vista-img {
     max-width:100%;
     display:none;
-    margin:0 auto;
+    margin:10px auto;
 }
 
 .btn-pdf {
@@ -77,24 +86,25 @@ input, select {
     color:#fff;
     border:none;
     border-radius:50px;
-    font-size:26px;
-    padding:15px 50px;
+    font-size:24px;
+    padding:15px 40px;
     cursor:pointer;
+    width:100%;
     margin-top:10px;
 }
 
 .pie {
     text-align:center;
     margin-top:40px;
-    font-size:20px;
-    color:#fff;
+    font-size:18px;
+    color:#aaa;
     line-height:1.5;
 }
 
 #archivo {display:none;}
 .oculto-pdf {display:block;}
 
-/* ========== FORMATO EXACTO DEL PDF ========== */
+/* ========== FORMATO DEL PDF ========== */
 .pdf-pagina {
     background:#fff;
     color:#000;
@@ -120,24 +130,20 @@ input, select {
 
 .pdf-linea {
     font-size:14px;
-    margin:2px 0;
+    margin:4px 0;
 }
 
 .pdf-imagen {
-    width:auto;
     max-width:100%;
     margin:15px 0;
     display:block;
 }
 
-.pdf-fila-datos {
+.pdf-fila-reclamante {
     display:flex;
     justify-content:space-between;
     max-width:100%;
 }
-
-.pdf-col-izq {}
-.pdf-col-der {}
 
 @media print {
     .oculto-pdf {display:none !important;}
@@ -148,80 +154,82 @@ input, select {
 <body>
 
 <div class="oculto-pdf">
-    <!-- Fila 1 -->
+    <h1>CROQUIS DE RUIDOS MOLESTOS</h1>
+
+    <h2>DATOS DENUNCIADO</h2>
+
     <div class="fila">
-        <div class="grupo">
+        <div class="campo">
             <label>Cometida en :</label>
             <input type="text" id="c1">
         </div>
-        <div class="grupo">
+        <div class="campo">
             <label>Denunciado :</label>
             <input type="text" id="c2">
         </div>
     </div>
 
-    <!-- Fila 2 -->
     <div class="fila">
-        <div class="grupo">
+        <div class="campo">
             <label>Rut :</label>
             <input type="text" id="c3">
         </div>
-        <div class="grupo">
-            <label>Infracción Nº:</label>
+        <div class="campo">
+            <label>Citación Nº:</label>
             <input type="text" id="c4">
         </div>
     </div>
 
-    <!-- Datos Reclamante -->
-    <div class="titulo-seccion">DATOS RECLAMANTE</div>
+    <h2>DATOS RECLAMANTE</h2>
 
-    <!-- Fila 3 -->
     <div class="fila">
-        <div class="grupo">
+        <div class="campo">
             <label>Reclamante :</label>
             <input type="text" id="c5">
         </div>
-        <div class="grupo">
+        <div class="campo">
             <label>Dirección :</label>
             <input type="text" id="c6">
         </div>
     </div>
 
-    <!-- Fila 4 -->
     <div class="fila">
-        <div class="grupo">
+        <div class="campo">
             <label>Rut :</label>
             <input type="text" id="c7">
         </div>
-        <div class="grupo">
+        <div class="campo">
             <label>Telefono :</label>
             <input type="text" id="c8">
         </div>
     </div>
 
-    <!-- Inspector -->
     <div style="margin-bottom:20px;">
         <label>Inspector :</label>
         <select id="c9">
             <option value="">Seleccione</option>
             <option value="Nelson Moscoso">Nelson Moscoso</option>
+            <option value="Jorge Lara">Jorge Lara</option>
+            <option value="Sofía Gallardo">Sofía Gallardo</option>
+            <option value="Jose Morales">Jose Morales</option>
+            <option value="Raul Sanchez">Raul Sanchez</option>
+            <option value="Marco Olivares">Marco Olivares</option>
         </select>
     </div>
 
-    <!-- Imagen y Botones -->
-    <div class="area-botones">
+    <div class="area-imagen">
         <button class="btn-cargar" id="btn-img">Cargar Imagen</button>
         <input type="file" id="archivo" accept="image/*">
         <div class="texto-sin-img" id="sin-texto">SIN IMAGEN</div>
         <img id="vista-img" alt="">
-        
-        <button class="btn-pdf" id="btn-generar">GENERAR CROQUIS EN PDF</button>
     </div>
+
+    <button class="btn-pdf" id="btn-generar">Generar Croquis en PDF</button>
 
     <div class="pie">© PAGU 2022.<br>Todos los derechos reservados.</div>
 </div>
 
-<!-- ========== PLANTILLA PDF — EXACTA ========== -->
+<!-- ========== PLANTILLA PDF ========== -->
 <div id="plantilla-pdf" style="display:none;">
     <div class="pdf-pagina">
         <div class="pdf-header">
@@ -237,17 +245,17 @@ input, select {
         <div class="pdf-linea">COMETIDA EN  : <span id="pdf-v1"></span></div>
         <div class="pdf-linea">DENUNCIADO   : <span id="pdf-v2"></span></div>
         <div class="pdf-linea">RUT          : <span id="pdf-v3"></span></div>
-        <div class="pdf-linea">INFRACCION Nº: <span id="pdf-v4"></span></div>
+        <div class="pdf-linea">CITACIÓN Nº  : <span id="pdf-v4"></span></div>
 
         <img id="pdf-imagen" class="pdf-imagen" alt="">
 
-        <div class="pdf-fila-datos">
-            <div class="pdf-col-izq">
+        <div class="pdf-fila-reclamante">
+            <div>
                 <div class="pdf-linea">RECLAMANTE   : <span id="pdf-v5"></span></div>
                 <div class="pdf-linea">DIRECCIÓN    : <span id="pdf-v6"></span></div>
                 <div class="pdf-linea">RUT          : <span id="pdf-v7"></span></div>
             </div>
-            <div class="pdf-col-der">
+            <div>
                 <div class="pdf-linea">TELEFONO : <span id="pdf-v8"></span></div>
             </div>
         </div>
