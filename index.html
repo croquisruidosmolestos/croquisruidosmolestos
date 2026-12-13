@@ -6,57 +6,57 @@
 <title>Croquis de Ruidos Molestos</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
-* {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+* {margin:0; padding:0; box-sizing:border-box; font-family:Arial, Helvetica, sans-serif;}
 
 body {
     background:#000;
     color:#fff;
-    padding:25px;
+    padding:20px;
     max-width:520px;
     margin:0 auto;
 }
 
 h1 {
-    font-size:26px;
+    font-size:24px;
     text-align:center;
-    margin-bottom:30px;
-    font-weight:bold;
+    margin:20px 0 30px;
 }
 
 h2 {
-    font-size:20px;
-    margin:30px 0 15px;
-    font-weight:normal;
+    font-size:18px;
+    margin:25px 0 12px;
+    color:#fff;
 }
 
 .fila {
     display:flex;
     justify-content:space-between;
     margin-bottom:15px;
-    gap:12px;
+    gap:10px;
 }
 
 .campo {width:48%;}
 
 label {
     display:block;
-    font-size:20px;
-    margin-bottom:6px;
+    font-size:18px;
+    margin-bottom:5px;
+    color:#fff;
 }
 
 input, select {
     width:100%;
-    padding:12px 10px;
-    font-size:18px;
-    border:none;
+    padding:10px;
+    font-size:16px;
     border-radius:4px;
+    border:none;
     background:#fff;
     color:#000;
 }
 
-.area-imagen {
+.area-botones {
     text-align:center;
-    margin:30px 0;
+    margin-top:30px;
 }
 
 .btn-cargar {
@@ -64,15 +64,15 @@ input, select {
     color:#fff;
     border:none;
     border-radius:50px;
-    font-size:24px;
-    padding:15px 50px;
+    font-size:22px;
+    padding:12px 40px;
     cursor:pointer;
 }
 
 .texto-sin-img {
-    font-size:22px;
+    font-size:20px;
     margin:15px 0;
-    color:#ccc;
+    color:#aaa;
 }
 
 #vista-img {
@@ -86,74 +86,96 @@ input, select {
     color:#fff;
     border:none;
     border-radius:50px;
-    font-size:24px;
-    padding:15px 40px;
+    font-size:22px;
+    padding:12px 30px;
     cursor:pointer;
-    width:100%;
     margin-top:10px;
+    width:100%;
 }
 
 .pie {
     text-align:center;
     margin-top:40px;
-    font-size:18px;
-    color:#aaa;
-    line-height:1.5;
+    font-size:14px;
+    color:#777;
 }
 
 #archivo {display:none;}
-.oculto-pdf {display:block;}
 
-/* ========== FORMATO DEL PDF ========== */
-.pdf-pagina {
-    background:#fff;
-    color:#000;
-    padding:30px 40px;
+/* ========== ESTILO DEL PDF — COMPLETO Y LEGIBLE ========== */
+.pdf-documento {
+    background:#ffffff;
+    color:#000000;
+    padding:30px;
     width:210mm;
+    min-height:297mm;
+    font-family:Arial, Helvetica, sans-serif;
     font-size:14px;
-    line-height:1.8;
+    line-height:1.6;
 }
 
-.pdf-header {
+.pdf-encabezado {
     display:flex;
     justify-content:space-between;
-    font-size:13px;
     margin-bottom:30px;
+    font-size:13px;
 }
 
-.pdf-title {
+.pdf-titulo {
     text-align:center;
     font-size:22px;
     font-weight:bold;
     margin-bottom:30px;
+    text-transform:uppercase;
+}
+
+.pdf-seccion {
+    margin-bottom:20px;
 }
 
 .pdf-linea {
+    margin:6px 0;
     font-size:14px;
-    margin:4px 0;
+}
+
+.pdf-etiqueta {
+    display:inline-block;
+    min-width:130px;
+    font-weight:normal;
+}
+
+.pdf-valor {
+    color:#000;
+}
+
+.pdf-imagen-contenedor {
+    margin:20px 0;
+    text-align:center;
 }
 
 .pdf-imagen {
     max-width:100%;
-    margin:15px 0;
+    height:auto;
     display:block;
+    margin:0 auto;
 }
 
-.pdf-fila-reclamante {
+.pdf-fila-final {
     display:flex;
     justify-content:space-between;
-    max-width:100%;
+    margin-top:10px;
 }
 
 @media print {
-    .oculto-pdf {display:none !important;}
     body {background:#fff;}
+    .interfaz-usuario {display:none !important;}
 }
 </style>
 </head>
 <body>
 
-<div class="oculto-pdf">
+<!-- ==== INTERFAZ QUE VES EN LA PANTALLA ==== -->
+<div class="interfaz-usuario">
     <h1>CROQUIS DE RUIDOS MOLESTOS</h1>
 
     <h2>DATOS DENUNCIADO</h2>
@@ -161,22 +183,22 @@ input, select {
     <div class="fila">
         <div class="campo">
             <label>Cometida en :</label>
-            <input type="text" id="c1">
+            <input type="text" id="campo_cometida">
         </div>
         <div class="campo">
             <label>Denunciado :</label>
-            <input type="text" id="c2">
+            <input type="text" id="campo_denunciado">
         </div>
     </div>
 
     <div class="fila">
         <div class="campo">
             <label>Rut :</label>
-            <input type="text" id="c3">
+            <input type="text" id="campo_rut_denunciado">
         </div>
         <div class="campo">
             <label>Citación Nº:</label>
-            <input type="text" id="c4">
+            <input type="text" id="campo_citacion">
         </div>
     </div>
 
@@ -185,28 +207,28 @@ input, select {
     <div class="fila">
         <div class="campo">
             <label>Reclamante :</label>
-            <input type="text" id="c5">
+            <input type="text" id="campo_reclamante">
         </div>
         <div class="campo">
             <label>Dirección :</label>
-            <input type="text" id="c6">
+            <input type="text" id="campo_direccion">
         </div>
     </div>
 
     <div class="fila">
         <div class="campo">
             <label>Rut :</label>
-            <input type="text" id="c7">
+            <input type="text" id="campo_rut_reclamante">
         </div>
         <div class="campo">
             <label>Telefono :</label>
-            <input type="text" id="c8">
+            <input type="text" id="campo_telefono">
         </div>
     </div>
 
     <div style="margin-bottom:20px;">
         <label>Inspector :</label>
-        <select id="c9">
+        <select id="campo_inspector">
             <option value="">Seleccione</option>
             <option value="Nelson Moscoso">Nelson Moscoso</option>
             <option value="Jorge Lara">Jorge Lara</option>
@@ -217,105 +239,181 @@ input, select {
         </select>
     </div>
 
-    <div class="area-imagen">
-        <button class="btn-cargar" id="btn-img">Cargar Imagen</button>
-        <input type="file" id="archivo" accept="image/*">
-        <div class="texto-sin-img" id="sin-texto">SIN IMAGEN</div>
-        <img id="vista-img" alt="">
+    <div class="area-botones">
+        <button class="btn-cargar" id="boton_imagen">Cargar Imagen</button>
+        <input type="file" id="entrada_imagen" accept="image/*">
+        <div class="texto-sin-img" id="texto_sin_imagen">SIN IMAGEN</div>
+        <img id="vista_previa_imagen" alt="Vista previa del croquis">
     </div>
 
-    <button class="btn-pdf" id="btn-generar">Generar Croquis en PDF</button>
+    <button class="btn-pdf" id="boton_generar_pdf">Generar Croquis en PDF</button>
 
-    <div class="pie">© PAGU 2022.<br>Todos los derechos reservados.</div>
+    <div class="pie">© PAGU 2022. Todos los derechos reservados.</div>
 </div>
 
-<!-- ========== PLANTILLA PDF ========== -->
-<div id="plantilla-pdf" style="display:none;">
-    <div class="pdf-pagina">
-        <div class="pdf-header">
+<!-- ==== PLANTILLA DEL PDF — AQUÍ SE ARMA TODO EL DOCUMENTO ==== -->
+<div id="contenedor_pdf" style="position:absolute; left:-9999px; top:0;">
+    <div class="pdf-documento" id="contenido_pdf">
+        <!-- Encabezado -->
+        <div class="pdf-encabezado">
             <div>
-                I. MUNICIPALIDAD DE LAS CONDES<br>
+                <strong>I. MUNICIPALIDAD DE LAS CONDES</strong><br>
                 DIRECCIÓN DE SEGURIDAD PÚBLICA
             </div>
-            <div>Fecha: <span id="pdf-fecha"></span></div>
-        </div>
-
-        <div class="pdf-title">CROQUIS DE RUIDOS MOLESTOS</div>
-
-        <div class="pdf-linea">COMETIDA EN  : <span id="pdf-v1"></span></div>
-        <div class="pdf-linea">DENUNCIADO   : <span id="pdf-v2"></span></div>
-        <div class="pdf-linea">RUT          : <span id="pdf-v3"></span></div>
-        <div class="pdf-linea">CITACIÓN Nº  : <span id="pdf-v4"></span></div>
-
-        <img id="pdf-imagen" class="pdf-imagen" alt="">
-
-        <div class="pdf-fila-reclamante">
             <div>
-                <div class="pdf-linea">RECLAMANTE   : <span id="pdf-v5"></span></div>
-                <div class="pdf-linea">DIRECCIÓN    : <span id="pdf-v6"></span></div>
-                <div class="pdf-linea">RUT          : <span id="pdf-v7"></span></div>
-            </div>
-            <div>
-                <div class="pdf-linea">TELEFONO : <span id="pdf-v8"></span></div>
+                <strong>Fecha:</strong> <span id="pdf_fecha"></span>
             </div>
         </div>
 
-        <div class="pdf-linea">INSPECTOR    : <span id="pdf-v9"></span></div>
+        <!-- Título -->
+        <div class="pdf-titulo">CROQUIS DE RUIDOS MOLESTOS</div>
+
+        <!-- Datos del Denunciado -->
+        <div class="pdf-seccion">
+            <div class="pdf-linea">
+                <span class="pdf-etiqueta">COMETIDA EN</span>:
+                <span class="pdf-valor" id="pdf_cometida"></span>
+            </div>
+            <div class="pdf-linea">
+                <span class="pdf-etiqueta">DENUNCIADO</span>:
+                <span class="pdf-valor" id="pdf_denunciado"></span>
+            </div>
+            <div class="pdf-linea">
+                <span class="pdf-etiqueta">RUT</span>:
+                <span class="pdf-valor" id="pdf_rut_denunciado"></span>
+            </div>
+            <div class="pdf-linea">
+                <span class="pdf-etiqueta">CITACIÓN Nº</span>:
+                <span class="pdf-valor" id="pdf_citacion"></span>
+            </div>
+        </div>
+
+        <!-- Imagen del croquis -->
+        <div class="pdf-imagen-contenedor">
+            <img id="pdf_imagen" class="pdf-imagen" alt="Croquis del lugar">
+        </div>
+
+        <!-- Datos del Reclamante -->
+        <div class="pdf-seccion">
+            <div class="pdf-fila-final">
+                <div>
+                    <div class="pdf-linea">
+                        <span class="pdf-etiqueta">RECLAMANTE</span>:
+                        <span class="pdf-valor" id="pdf_reclamante"></span>
+                    </div>
+                    <div class="pdf-linea">
+                        <span class="pdf-etiqueta">DIRECCIÓN</span>:
+                        <span class="pdf-valor" id="pdf_direccion"></span>
+                    </div>
+                    <div class="pdf-linea">
+                        <span class="pdf-etiqueta">RUT</span>:
+                        <span class="pdf-valor" id="pdf_rut_reclamante"></span>
+                    </div>
+                </div>
+                <div>
+                    <div class="pdf-linea">
+                        <strong>TELEFONO:</strong> <span class="pdf-valor" id="pdf_telefono"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="pdf-linea" style="margin-top:15px;">
+                <span class="pdf-etiqueta">INSPECTOR</span>:
+                <span class="pdf-valor" id="pdf_inspector"></span>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
-function obtenerFecha() {
-    const f = new Date();
-    const d = f.getDate().toString().padStart(2, '0');
-    const m = (f.getMonth() + 1).toString().padStart(2, '0');
-    const a = f.getFullYear();
-    return d + ' / ' + m + ' / ' + a;
+// Función para obtener fecha actual
+function obtenerFechaActual() {
+    const hoy = new Date();
+    const dia = hoy.getDate().toString().padStart(2, '0');
+    const mes = (hoy.getMonth() + 1).toString().padStart(2, '0');
+    const anio = hoy.getFullYear();
+    return dia + ' / ' + mes + ' / ' + anio;
 }
 
-const btnImg = document.getElementById('btn-img');
-const inputImg = document.getElementById('archivo');
-const vistaImg = document.getElementById('vista-img');
-const sinTexto = document.getElementById('sin-texto');
-const pdfImagen = document.getElementById('pdf-imagen');
+// Manejar carga de imagen
+const botonImagen = document.getElementById('boton_imagen');
+const entradaImagen = document.getElementById('entrada_imagen');
+const vistaPrevia = document.getElementById('vista_previa_imagen');
+const textoSinImagen = document.getElementById('texto_sin_imagen');
+const imagenPdf = document.getElementById('pdf_imagen');
+let datosImagenBase64 = '';
 
-btnImg.addEventListener('click', () => inputImg.click());
-inputImg.addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = ev => {
-            vistaImg.src = ev.target.result;
-            vistaImg.style.display = 'block';
-            sinTexto.style.display = 'none';
-            pdfImagen.src = ev.target.result;
-            pdfImagen.style.display = 'block';
+botonImagen.addEventListener('click', () => entradaImagen.click());
+
+entradaImagen.addEventListener('change', function(evento) {
+    const archivo = evento.target.files[0];
+    if (archivo) {
+        const lector = new FileReader();
+        lector.onload = function(e) {
+            datosImagenBase64 = e.target.result;
+            vistaPrevia.src = datosImagenBase64;
+            vistaPrevia.style.display = 'block';
+            textoSinImagen.style.display = 'none';
+            imagenPdf.src = datosImagenBase64;
+            imagenPdf.style.display = 'block';
         };
-        reader.readAsDataURL(file);
+        lector.readAsDataURL(archivo);
     }
 });
 
-document.getElementById('btn-generar').addEventListener('click', () => {
-    document.getElementById('pdf-fecha').textContent = obtenerFecha();
+// Generar PDF con TODOS los datos
+document.getElementById('boton_generar_pdf').addEventListener('click', function() {
+    // 1. Llenar la fecha
+    document.getElementById('pdf_fecha').textContent = obtenerFechaActual();
     
-    document.getElementById('pdf-v1').textContent = document.getElementById('c1').value;
-    document.getElementById('pdf-v2').textContent = document.getElementById('c2').value;
-    document.getElementById('pdf-v3').textContent = document.getElementById('c3').value;
-    document.getElementById('pdf-v4').textContent = document.getElementById('c4').value;
-    document.getElementById('pdf-v5').textContent = document.getElementById('c5').value;
-    document.getElementById('pdf-v6').textContent = document.getElementById('c6').value;
-    document.getElementById('pdf-v7').textContent = document.getElementById('c7').value;
-    document.getElementById('pdf-v8').textContent = document.getElementById('c8').value;
-    document.getElementById('pdf-v9').textContent = document.getElementById('c9').value;
+    // 2. Copiar TODOS los campos del formulario al PDF
+    document.getElementById('pdf_cometida').textContent = document.getElementById('campo_cometida').value || '';
+    document.getElementById('pdf_denunciado').textContent = document.getElementById('campo_denunciado').value || '';
+    document.getElementById('pdf_rut_denunciado').textContent = document.getElementById('campo_rut_denunciado').value || '';
+    document.getElementById('pdf_citacion').textContent = document.getElementById('campo_citacion').value || '';
+    document.getElementById('pdf_reclamante').textContent = document.getElementById('campo_reclamante').value || '';
+    document.getElementById('pdf_direccion').textContent = document.getElementById('campo_direccion').value || '';
+    document.getElementById('pdf_rut_reclamante').textContent = document.getElementById('campo_rut_reclamante').value || '';
+    document.getElementById('pdf_telefono').textContent = document.getElementById('campo_telefono').value || '';
+    document.getElementById('pdf_inspector').textContent = document.getElementById('campo_inspector').value || '';
 
-    const elemento = document.querySelector('.pdf-pagina');
-    html2pdf().set({
-        margin: 0,
-        filename: 'CROQUIS_RUIDOS_MOLESTOS.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    }).from(elemento).save();
+    // 3. Asegurar que la imagen esté en el PDF
+    if (datosImagenBase64) {
+        imagenPdf.src = datosImagenBase64;
+        imagenPdf.style.display = 'block';
+    } else {
+        imagenPdf.style.display = 'none';
+    }
+
+    // 4. Generar y descargar
+    const elemento = document.getElementById('contenido_pdf');
+    
+    html2pdf()
+        .set({
+            margin: 15,
+            filename: 'CROQUIS_RUIDOS_MOLESTOS.pdf',
+            image: { type: 'jpeg', quality: 0.95 },
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true,
+                logging: false
+            },
+            jsPDF: { 
+                unit: 'mm', 
+                format: 'a4', 
+                orientation: 'portrait',
+                compress: true
+            }
+        })
+        .from(elemento)
+        .save()
+        .then(function() {
+            console.log('✅ PDF generado correctamente');
+            alert('✅ PDF descargado correctamente. Abre el archivo con cualquier lector de PDF.');
+        })
+        .catch(function(error) {
+            console.error('❌ Error:', error);
+            alert('Hubo un problema al generar el PDF. Inténtalo de nuevo.');
+        });
 });
 </script>
 
