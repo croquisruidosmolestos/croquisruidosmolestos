@@ -26,7 +26,7 @@ select{height:72px}
 .generate{background:linear-gradient(110deg,#3688f7,#9652ef);letter-spacing:1px}
 .secondary{background:#30343b}
 footer{text-align:center;font-size:clamp(17px,3.8vw,25px);line-height:1.25;margin-top:22px}
-#pdfArea{position:fixed;left:-10000px;top:0;width:190mm;display:block;color:#111;background:white;font-family:Arial,sans-serif;padding:10mm}
+#pdfArea{display:none;position:absolute;left:0;top:0;width:190mm;color:#111;background:white;font-family:Arial,sans-serif;padding:10mm;z-index:99999}
 #pdfArea h2{color:#111}
 #pImagen{display:block;width:82%;max-height:560px;object-fit:contain;margin:0 auto}
 @media(max-width:520px){
@@ -169,14 +169,31 @@ async function createPdfBlob(){
   if(typeof html2pdf==='undefined') throw new Error('No se pudo cargar el generador de PDF. Revisa tu conexión a internet e inténtalo nuevamente.');
   syncDocument();
   const element=document.getElementById('pdfArea');
+  const previousDisplay=element.style.display;
+  const previousPosition=element.style.position;
+  const previousLeft=element.style.left;
+  const previousTop=element.style.top;
+  element.style.display='block';
+  element.style.position='absolute';
+  element.style.left='0';
+  element.style.top='0';
   const options={
     margin:0,
     filename:fileBaseName()+'.pdf',
     image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
   };
-  return await html2pdf().set(options).from(element).outputPdf('blob');
+  try{
+    const worker=html2pdf().set(options).from(element).toPdf();
+    const pdf=await worker.get('pdf');
+    return pdf.output('blob');
+  }finally{
+    element.style.display=previousDisplay;
+    element.style.position=previousPosition;
+    element.style.left=previousLeft;
+    element.style.top=previousTop;
+  }
 }
 async function generatePDF(){
   try{
