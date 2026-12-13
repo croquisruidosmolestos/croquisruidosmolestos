@@ -10,7 +10,6 @@
 :root {
   color-scheme: dark;
   --blue: #0867f5;
-  --purple: #9256f5;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +17,7 @@
 body {
   margin: 0;
   background: #000;
-  color: #f7f7f7;
+  color: #fff;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -50,7 +49,7 @@ h2 {
 .field label {
   display: block;
   font-size: clamp(19px,4.2vw,29px);
-  margin: 0 0 15px;
+  margin-bottom: 15px;
 }
 
 input, select {
@@ -65,10 +64,6 @@ input, select {
   font-size: 20px;
 }
 
-select {
-  height: 74px;
-}
-
 .inspector {
   margin-top: 40px;
 }
@@ -81,13 +76,12 @@ select {
 }
 
 .upload label {
-  display: block;
   width: min(100%,470px);
   text-align: center;
   background: var(--blue);
   border-radius: 60px;
   padding: 17px 20px;
-  font-size: clamp(23px,5vw,30px);
+  font-size: 27px;
   cursor: pointer;
 }
 
@@ -148,21 +142,9 @@ footer {
 }
 
 @media(max-width:520px) {
-  main {
-    padding: 22px 8% 30px;
-  }
-
-  .form-grid {
-    gap: 34px 24px;
-  }
-
-  input, select {
-    height: 74px;
-  }
-
-  h2 {
-    margin-top: 42px;
-  }
+  main { padding: 22px 8% 30px; }
+  .form-grid { gap: 34px 24px; }
+  input,select { height: 74px; }
 }
 </style>
 </head>
@@ -226,7 +208,6 @@ footer {
 </div>
 
 <div class="field inspector">
-
 <label for="inspector">Inspector :</label>
 
 <select id="inspector">
@@ -247,7 +228,6 @@ footer {
 <option>Edgardo Colivoro</option>
 <option>Pablo Pincheira</option>
 </select>
-
 </div>
 
 <div class="upload">
@@ -301,7 +281,7 @@ let imageData = null;
 let pdfBlob = null;
 let pdfFile = null;
 
-// FECHA AUTOMÁTICA DEL CELULAR
+// FECHA AUTOMÁTICA
 
 function getDate() {
   return new Intl.DateTimeFormat('es-CL',{
@@ -311,7 +291,7 @@ function getDate() {
   }).format(new Date());
 }
 
-// INVALIDAR PDF AL CAMBIAR DATOS
+// INVALIDAR PDF AL MODIFICAR DATOS
 
 function invalidatePDF() {
   pdfBlob = null;
@@ -358,7 +338,9 @@ document.getElementById('mapImage')
 
 });
 
-// CONVERTIR IMAGEN A FORMATO CUADRADO
+// IMAGEN CUADRADA REAL
+// RECORTA AL CENTRO Y LLENA EL CUADRADO
+// SIN DEFORMAR LA FOTOGRAFÍA
 
 function createSquareImage(data){
 
@@ -377,31 +359,43 @@ function createSquareImage(data){
 
       const ctx = canvas.getContext('2d');
 
+      // Fondo
+
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0,0,size,size);
 
-      // Mantiene toda la fotografía sin deformarla
+      // Escala para llenar el cuadrado
 
-      const scale = Math.min(
-        (size-20)/img.width,
-        (size-20)/img.height
+      const scale = Math.max(
+        size/img.width,
+        size/img.height
       );
 
-      const w = img.width*scale;
-      const h = img.height*scale;
+      const width = img.width*scale;
+      const height = img.height*scale;
 
-      const x = (size-w)/2;
-      const y = (size-h)/2;
+      // Centrar y recortar sobrantes
 
-      ctx.drawImage(img,x,y,w,h);
+      const x = (size-width)/2;
+      const y = (size-height)/2;
 
-      resolve(canvas.toDataURL('image/jpeg',0.96));
+      ctx.drawImage(
+        img,
+        x,
+        y,
+        width,
+        height
+      );
+
+      resolve(
+        canvas.toDataURL('image/jpeg',0.97)
+      );
 
     };
 
-    img.onerror = ()=>reject(
-      new Error('Error al procesar la imagen.')
-    );
+    img.onerror = function(){
+      reject(new Error('No se pudo procesar la imagen.'));
+    };
 
     img.src = data;
 
@@ -409,18 +403,29 @@ function createSquareImage(data){
 
 }
 
-// DIBUJAR DATOS SUPERIORES ALINEADOS
+// FUNCIÓN PARA ALINEAR TODOS LOS DATOS
+// ETIQUETA, DOS PUNTOS Y VALOR EN COLUMNAS FIJAS
 
-function drawTopField(doc,label,value,y){
+function drawField(doc,label,value,y,options={}){
 
-  const labelX = 10;
-  const valueX = 49;
-  const maxWidth = 150;
+  const x = options.x ?? 10;
+  const colonX = options.colonX ?? 43;
+  const valueX = options.valueX ?? 47;
+  const maxWidth = options.maxWidth ?? 150;
 
   doc.setFont('helvetica','normal');
   doc.setFontSize(10);
+  doc.setTextColor(0);
 
-  doc.text(label,labelX,y);
+  // Etiqueta
+
+  doc.text(label,x,y);
+
+  // Dos puntos en posición fija
+
+  doc.text(':',colonX,y);
+
+  // Información
 
   const lines = doc.splitTextToSize(
     String(value || '-'),
@@ -430,32 +435,10 @@ function drawTopField(doc,label,value,y){
   doc.text(lines,valueX,y);
 
   return y + Math.max(5.5,lines.length*5.2);
-}
 
-// DIBUJAR DATOS INFERIORES ALINEADOS
-
-function drawBottomField(doc,label,value,y){
-
-  const labelX = 10;
-  const valueX = 49;
-
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(10);
-
-  doc.text(label,labelX,y);
-
-  const lines = doc.splitTextToSize(
-    String(value || '-'),
-    148
-  );
-
-  doc.text(lines,valueX,y);
-
-  return y + Math.max(5.5,lines.length*5.2);
 }
 
 // BRÚJULA DE OCHO PUNTAS
-// SE CONSERVA EL DISEÑO ANTERIOR
 
 function drawCompass(doc){
 
@@ -496,12 +479,12 @@ function drawCompass(doc){
 
   doc.setFont('helvetica','normal');
   doc.setFontSize(6.5);
-  doc.setTextColor(0);
 
   doc.text('N',cx,cy-15,{align:'center'});
   doc.text('S',cx,cy+18,{align:'center'});
   doc.text('W',cx-15,cy+1,{align:'center'});
   doc.text('O',cx+15,cy+1,{align:'center'});
+
 }
 
 // GENERAR PDF
@@ -555,7 +538,6 @@ async function generatePDF(){
 
     // TÍTULO
 
-    doc.setFont('helvetica','normal');
     doc.setFontSize(17);
 
     doc.text(
@@ -564,39 +546,32 @@ async function generatePDF(){
       {align:'center'}
     );
 
-    // DATOS SUPERIORES
+    // DATOS SUPERIORES ALINEADOS
 
     let y = 50;
 
-    y = drawTopField(
-      doc,
-      'COMETIDA EN :',
-      document.getElementById('cometida').value,
-      y
+    y = drawField(
+      doc,'COMETIDA EN',
+      document.getElementById('cometida').value,y
     );
 
-    y = drawTopField(
-      doc,
-      'DENUNCIADO :',
-      document.getElementById('denunciado').value,
-      y
+    y = drawField(
+      doc,'DENUNCIADO',
+      document.getElementById('denunciado').value,y
     );
 
-    y = drawTopField(
-      doc,
-      'RUT :',
-      document.getElementById('rutDenunciado').value,
-      y
+    y = drawField(
+      doc,'RUT',
+      document.getElementById('rutDenunciado').value,y
     );
 
-    y = drawTopField(
-      doc,
-      'INFRACCION Nº :',
-      document.getElementById('citacion').value,
-      y
+    y = drawField(
+      doc,'INFRACCION Nº',
+      document.getElementById('citacion').value,y
     );
 
     // FOTOGRAFÍA CUADRADA
+    // 150 MM DE ANCHO Y 150 MM DE ALTO
 
     const photoX = 25;
     const photoY = 78;
@@ -632,62 +607,76 @@ async function generatePDF(){
 
       doc.text(
         'SIN CROQUIS ADJUNTO',
-        100,
-        153,
+        100,153,
         {align:'center'}
       );
+
     }
 
     // BRÚJULA
 
     drawCompass(doc);
 
-    // DATOS INFERIORES
+    // DATOS INFERIORES ALINEADOS
 
     let bottom = 236;
 
-    bottom = drawBottomField(
+    bottom = drawField(
       doc,
-      'RECLAMANTE :',
+      'RECLAMANTE',
       document.getElementById('reclamante').value,
-      bottom
+      bottom,
+      {maxWidth:150}
     );
 
-    bottom = drawBottomField(
+    bottom = drawField(
       doc,
-      'DIRECCIÓN :',
+      'DIRECCIÓN',
       document.getElementById('direccion').value,
-      bottom
+      bottom,
+      {maxWidth:150}
     );
 
-    // RUT Y TELÉFONO ALINEADOS EN LA MISMA FILA
+    // RUT Y TELÉFONO
+    // ETIQUETAS Y VALORES CON POSICIONES FIJAS
 
     doc.setFont('helvetica','normal');
     doc.setFontSize(10);
 
-    doc.text('RUT :',10,bottom);
+    // Primera columna: RUT
+
+    doc.text('RUT',10,bottom);
+    doc.text(':',43,bottom);
 
     doc.text(
       document.getElementById('rutReclamante').value || '-',
-      49,bottom
+      47,bottom
     );
 
-    doc.text('TELÉFONO :',112,bottom);
+    // Segunda columna: TELÉFONO
+
+    doc.text('TELÉFONO',112,bottom);
+    doc.text(':',133,bottom);
+
+    const phone = String(
+      document.getElementById('telefono').value || '-'
+    );
 
     doc.text(
-      document.getElementById('telefono').value || '-',
-      145,bottom
+      phone,
+      137,bottom
     );
 
     bottom += 6;
 
     // INSPECTOR
 
-    doc.text('INSPECTOR :',10,bottom);
-
-    doc.text(
-      document.getElementById('inspector').value || '-',
-      49,bottom
+    bottom = drawField(
+      doc,
+      'INSPECTOR',
+      document.getElementById('inspector').value,
+      bottom,
+      {maxWidth:150}
     );
 
     // NOMBRE DEL ARCHIVO
@@ -716,12 +705,14 @@ async function generatePDF(){
     document.getElementById('shareBtn').disabled = false;
 
     status.textContent =
-      'PDF generado correctamente. Ya puedes compartirlo.';
+      'PDF generado correctamente. Listo para compartir.';
 
   }catch(error){
 
     console.error(error);
+
     status.textContent = error.message;
+
     alert(error.message);
 
   }finally{
@@ -729,6 +720,7 @@ async function generatePDF(){
     button.disabled = false;
 
   }
+
 }
 
 // DESCARGAR PDF
@@ -745,7 +737,9 @@ function downloadPDF(){
   link.download = pdfFile.name;
 
   document.body.appendChild(link);
+
   link.click();
+
   link.remove();
 
   setTimeout(()=>{
@@ -784,6 +778,7 @@ async function sharePDF(){
       alert(
         'PDF descargado. Puedes adjuntarlo en WhatsApp.'
       );
+
     }
 
   }catch(error){
@@ -792,10 +787,12 @@ async function sharePDF(){
       console.error(error);
       alert('No se pudo compartir el PDF.');
     }
+
   }
+
 }
 
-// ACTIVAR BOTONES
+// BOTONES
 
 document.getElementById('generateBtn')
 .addEventListener('click',generatePDF);
@@ -803,7 +800,7 @@ document.getElementById('generateBtn')
 document.getElementById('shareBtn')
 .addEventListener('click',sharePDF);
 
-// DETECTAR CAMBIOS EN LOS CAMPOS
+// DETECTAR CAMBIOS
 
 ids.forEach(id=>{
 
