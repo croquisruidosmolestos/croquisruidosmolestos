@@ -7,36 +7,101 @@
 <style>
 * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
 
-/* ========== PANTALLA — IGUAL A TU IMAGEN ========== */
 body {background:#000; color:#fff; padding:25px; max-width:520px; margin:0 auto;}
-.fila-2col {display:flex; justify-content:space-between; margin-bottom:16px; gap:12px;}
+
+.fila-2col {
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:16px;
+    gap:12px;
+}
 .col {width:48%;}
-label {display:block; font-size:20px; margin-bottom:8px;}
-input, select {width:100%; padding:14px; font-size:18px; border:none; border-radius:4px; background:#fff; color:#000;}
-h3 {font-size:20px; margin:25px 0 15px; font-weight:normal;}
-.area-imagen {text-align:center; margin:25px 0;}
-#vista-previa {max-width:100%; display:none; margin:10px auto;}
-.texto-sin-img {font-size:20px; color:#ccc; margin:15px 0;}
-.btn-cargar, .btn-pdf {width:100%; padding:18px; font-size:22px; border:none; border-radius:50px; cursor:pointer; margin:12px 0;}
-.btn-cargar {background:#0066ff; color:#fff;}
-.btn-pdf {background:linear-gradient(90deg, #3366ff, #9933ff); color:#fff; margin-top:10px;}
-.pie {text-align:center; margin-top:40px; font-size:18px; color:#aaa; line-height:1.5;}
+
+label {
+    display:block;
+    font-size:20px;
+    margin-bottom:8px;
+}
+
+input, select {
+    width:100%;
+    padding:14px;
+    font-size:18px;
+    border:none;
+    border-radius:4px;
+    background:#fff;
+    color:#000;
+}
+
+h3 {
+    font-size:20px;
+    margin:25px 0 15px;
+    font-weight:normal;
+}
+
+.area-imagen {
+    text-align:center;
+    margin:25px 0;
+}
+
+#vista-previa {
+    max-width:100%;
+    display:none;
+    margin:10px auto;
+}
+
+.texto-sin-img {
+    font-size:20px;
+    color:#fff;
+    margin:15px 0;
+}
+
+.btn-cargar, .btn-pdf {
+    width:80%;
+    padding:18px;
+    font-size:22px;
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    margin:12px auto;
+    display:block;
+}
+
+.btn-cargar {
+    background:#0066ff;
+    color:#fff;
+}
+
+.btn-pdf {
+    background:linear-gradient(90deg, #3366ff, #9933ff);
+    color:#fff;
+    margin-top:10px;
+}
+
+.pie {
+    text-align:center;
+    margin-top:40px;
+    font-size:18px;
+    color:#fff;
+    line-height:1.5;
+}
+
 #archivo {display:none;}
 .oculto-en-pdf {display:block;}
 
-/* ========== PDF — LIMPIO, SIN DUPLICADOS ========== */
+/* ========== PDF — EXACTAMENTE COMO TU EJEMPLO ========== */
 .pdf-pagina {
     background:#fff;
     color:#000;
-    padding:30px;
+    padding:25px;
     width:210mm;
     font-size:14px;
     line-height:1.8;
 }
+
 .pdf-cabecera {margin-bottom:10px;}
-.pdf-fecha {text-align:right; margin-top:-60px; margin-bottom:20px;}
-.pdf-titulo {text-align:center; font-size:22px; font-weight:bold; margin-bottom:25px;}
-.pdf-linea {display:block; margin-bottom:8px;}
+.pdf-fecha {margin-bottom:15px;}
+.pdf-titulo {margin-bottom:15px;}
 .pdf-imagen {max-width:80%; margin:15px 0; display:block;}
 
 @media print {
@@ -71,13 +136,6 @@ h3 {font-size:20px; margin:25px 0 15px; font-weight:normal;}
         </div>
     </div>
 
-    <div class="area-imagen">
-        <button class="btn-cargar" id="btn-cargar-img">Cargar Imagen</button>
-        <input type="file" id="archivo" accept="image/*">
-        <div class="texto-sin-img" id="sin-img">SIN IMAGEN</div>
-        <img id="vista-previa" alt="Croquis">
-    </div>
-
     <h3>DATOS RECLAMANTE</h3>
 
     <div class="fila-2col">
@@ -110,6 +168,13 @@ h3 {font-size:20px; margin:25px 0 15px; font-weight:normal;}
         </select>
     </div>
 
+    <div class="area-imagen">
+        <button class="btn-cargar" id="btn-cargar-img">Cargar Imagen</button>
+        <input type="file" id="archivo" accept="image/*">
+        <div class="texto-sin-img" id="sin-img">SIN IMAGEN</div>
+        <img id="vista-previa" alt="Croquis">
+    </div>
+
     <button class="btn-pdf" id="btn-pdf">GENERAR CROQUIS EN PDF</button>
 
     <div class="pie">© PAGU 2022.<br>Todos los derechos reservados.</div>
@@ -119,29 +184,27 @@ h3 {font-size:20px; margin:25px 0 15px; font-weight:normal;}
 <div id="plantilla" style="display:none;">
     <div class="pdf-pagina">
         <div class="pdf-cabecera">
-            I. MUNICIPALIDAD DE LAS CONDES DIRECCIÓN DE SEGURIDAD PÚBLICA
+I. MUNICIPALIDAD DE LAS CONDES DIRECCIÓN DE SEGURIDAD PÚBLICA
         </div>
-        <div class="pdf-fecha" id="p-fecha"></div>
-        
+        <div class="pdf-fecha">Fecha: <span id="p-fecha"></span></div>
         <div class="pdf-titulo">CROQUIS DE RUIDOS MOLESTOS</div>
 
-        <div class="pdf-linea"><strong>COMETIDA EN :</strong> <span id="p1"></span></div>
-        <div class="pdf-linea"><strong>DENUNCIADO :</strong> <span id="p2"></span></div>
-        <div class="pdf-linea"><strong>RUT :</strong> <span id="p3"></span></div>
-        <div class="pdf-linea"><strong>CITACIÓN N° :</strong> <span id="p4"></span></div>
+COMETIDA EN : <span id="p1"></span><br>
+DENUNCIADO : <span id="p2"></span><br>
+RUT : <span id="p3"></span><br>
+INFRACCIÓN Nº : <span id="p4"></span><br>
 
-        <img id="p-imagen" class="pdf-imagen" alt="Croquis">
+<img id="p-imagen" class="pdf-imagen" alt="Croquis">
 
-        <div class="pdf-linea"><strong>RECLAMANTE :</strong> <span id="p5"></span></div>
-        <div class="pdf-linea"><strong>DIRECCIÓN :</strong> <span id="p6"></span></div>
-        <div class="pdf-linea"><strong>RUT :</strong> <span id="p7"></span></div>
-        <div class="pdf-linea"><strong>TELÉFONO :</strong> <span id="p8"></span></div>
-        <div class="pdf-linea"><strong>INSPECTOR :</strong> <span id="p9"></span></div>
+RECLAMANTE : <span id="p5"></span><br>
+DIRECCIÓN : <span id="p6"></span><br>
+RUT : <span id="p7"></span><br>
+TELÉFONO : <span id="p8"></span><br>
+INSPECTOR : <span id="p9"></span>
     </div>
 </div>
 
 <script>
-// FECHA
 function fechaHoy() {
     const h = new Date();
     const d = h.getDate().toString().padStart(2,'0');
@@ -149,9 +212,8 @@ function fechaHoy() {
     const a = h.getFullYear();
     return `${d} / ${m} / ${a}`;
 }
-document.getElementById('p-fecha').textContent = 'Fecha: ' + fechaHoy();
+document.getElementById('p-fecha').textContent = fechaHoy();
 
-// CARGAR IMAGEN
 const btnImg = document.getElementById('btn-cargar-img');
 const inputImg = document.getElementById('archivo');
 const vistaImg = document.getElementById('vista-previa');
@@ -174,9 +236,8 @@ inputImg.addEventListener('change', e => {
     }
 });
 
-// GENERAR PDF — SIN DUPLICADOS
 document.getElementById('btn-pdf').addEventListener('click', () => {
-    document.getElementById('p-fecha').textContent = 'Fecha: ' + fechaHoy();
+    document.getElementById('p-fecha').textContent = fechaHoy();
     
     document.getElementById('p1').textContent = document.getElementById('f1').value;
     document.getElementById('p2').textContent = document.getElementById('f2').value;
@@ -191,7 +252,7 @@ document.getElementById('btn-pdf').addEventListener('click', () => {
     const elemento = document.querySelector('.pdf-pagina');
     html2pdf().set({
         margin: 15,
-        filename: `CROQUIS_RUIDOS_MOLESTOS_${new Date().toISOString().slice(0,10)}.pdf`,
+        filename: 'CROQUIS_RUIDOS_MOLESTOS.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
