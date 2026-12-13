@@ -1,3 +1,6 @@
+
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -21,21 +24,21 @@ select{height:72px}
 .upload input{display:none}
 #imageStatus{font-size:21px;margin-top:23px;text-align:center;overflow-wrap:anywhere}
 #imagePreview{display:none;max-width:100%;max-height:450px;object-fit:contain;margin:18px auto 0}
-.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:30px auto 25px}
-.generate,.secondary{display:block;border:0;border-radius:60px;padding:15px 20px;color:white;font-size:clamp(16px,3.8vw,22px);cursor:pointer}
-.generate{background:linear-gradient(110deg,#3688f7,#9652ef);letter-spacing:1px}
-.secondary{background:#30343b}
+.generate{display:block;margin:34px auto 25px;border:0;border-radius:60px;padding:17px 22px;background:linear-gradient(110deg,#3688f7,#9652ef);color:white;font-size:clamp(19px,4.5vw,29px);letter-spacing:1px;cursor:pointer}
 footer{text-align:center;font-size:clamp(17px,3.8vw,25px);line-height:1.25;margin-top:22px}
-#pdfArea{display:none;position:absolute;left:0;top:0;width:190mm;color:#111;background:white;font-family:Arial,sans-serif;padding:10mm;z-index:99999}
-#pdfArea h2{color:#111}
-#pImagen{display:block;width:82%;max-height:560px;object-fit:contain;margin:0 auto}
+#pdfArea{display:none}
 @media(max-width:520px){
 main{padding:18px 8% 25px}
 .form-grid{gap:20px 24px}
 input,select{height:73px}
 }
+@media print{
+body{background:white;color:black}
+main{display:none}
+#pdfArea{display:block;color:#111;background:white;font-family:Arial,sans-serif;padding:10mm}
+@page{size:A4;margin:10mm}
+}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 <main>
@@ -85,11 +88,7 @@ input,select{height:73px}
 <img id="imagePreview" alt="Vista previa del croquis">
 </div>
 
-<div class="actions">
 <button class="generate" type="button" onclick="generatePDF()">GENERAR CROQUIS EN PDF</button>
-<button class="secondary" type="button" onclick="downloadText()">DESCARGAR PARA BLOC DE NOTAS (.TXT)</button>
-<button class="secondary" type="button" onclick="shareFiles()">COMPARTIR PDF Y TEXTO</button>
-</div>
 </form>
 <footer>© PAGU 2022.<br>Todos los derechos reservados.</footer>
 </main>
@@ -107,7 +106,7 @@ input,select{height:73px}
 <div>INFRACCION Nº : <span id="pCitacion"></span></div>
 </div>
 <div style="position:relative;margin:22px 0;min-height:300px">
-<img id="pImagen" alt="Croquis">
+<img id="pImagen" alt="Croquis" style="display:block;width:82%;max-height:560px;object-fit:contain;margin:0 auto">
 <div style="position:absolute;right:0;top:8px;font-size:13px;text-align:center;line-height:1.8">N<br>✦<br>W    O<br>✦<br>S</div>
 </div>
 <div style="font-size:16px;line-height:1.55;margin-top:18px">
@@ -121,118 +120,36 @@ input,select{height:73px}
 <script>
 const ids=['cometida','denunciado','rutDenunciado','citacion','reclamante','direccion','rutReclamante','telefono','inspector'];
 let imageData='';
-
 document.getElementById('mapImage').addEventListener('change',function(){
-  const file=this.files&&this.files[0];
-  if(!file){imageData='';document.getElementById('imagePreview').style.display='none';document.getElementById('imageStatus').textContent='SIN IMAGEN';return}
-  if(!file.type.startsWith('image/')){alert('Selecciona una imagen válida.');this.value='';return}
-  const reader=new FileReader();
-  reader.onload=e=>{
-    imageData=e.target.result;
-    const preview=document.getElementById('imagePreview');
-    preview.src=imageData;preview.style.display='block';
-    document.getElementById('imageStatus').textContent=file.name;
-  };
-  reader.readAsDataURL(file);
+const file=this.files&&this.files[0];
+if(!file){imageData='';return}
+if(!file.type.startsWith('image/')){alert('Selecciona una imagen válida.');this.value='';return}
+const reader=new FileReader();
+reader.onload=e=>{
+imageData=e.target.result;
+const preview=document.getElementById('imagePreview');
+preview.src=imageData;preview.style.display='block';
+document.getElementById('imageStatus').textContent=file.name;
+};
+reader.readAsDataURL(file);
 });
-
 function getPhoneLocalDate(){
-  return new Intl.DateTimeFormat('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+// Usa la fecha y zona horaria local configurada en el celular o navegador.
+return new Intl.DateTimeFormat('es-CL', {
+day:'2-digit', month:'2-digit', year:'numeric'
+}).format(new Date());
 }
-function syncDocument(){
-  ids.forEach(id=>{
-    const value=document.getElementById(id).value.trim();
-    const target=document.getElementById('p'+id.charAt(0).toUpperCase()+id.slice(1));
-    if(target) target.textContent=value;
-  });
-  document.getElementById('pFecha').textContent=getPhoneLocalDate();
-  const pdfImage=document.getElementById('pImagen');
-  if(imageData){pdfImage.src=imageData;pdfImage.style.display='block';}
-  else{pdfImage.removeAttribute('src');pdfImage.style.display='none';}
-}
-function buildText(){
-  const labels={
-    cometida:'Cometida en',denunciado:'Denunciado',rutDenunciado:'RUT denunciado',
-    citacion:'Citación N°',reclamante:'Reclamante',direccion:'Dirección',
-    rutReclamante:'RUT reclamante',telefono:'Teléfono',inspector:'Inspector'
-  };
-  const lines=['I. MUNICIPALIDAD DE LAS CONDES','DIRECCIÓN DE SEGURIDAD PÚBLICA','CROQUIS DE RUIDOS MOLESTOS','Fecha: '+getPhoneLocalDate(),''];
-  ids.forEach(id=>lines.push(labels[id]+': '+document.getElementById(id).value.trim()));
-  lines.push('','Imagen adjunta: '+(imageData?'Sí':'No'));
-  return lines.join('\n');
-}
-function fileBaseName(){
-  const folio=document.getElementById('citacion').value.trim();
-  return 'Croquis_Ruidos_Molestos'+(folio?'_'+folio.replace(/[^a-zA-Z0-9_-]/g,'_'):'');
-}
-async function createPdfBlob(){
-  if(typeof html2pdf==='undefined') throw new Error('No se pudo cargar el generador de PDF. Revisa tu conexión a internet e inténtalo nuevamente.');
-  syncDocument();
-  const element=document.getElementById('pdfArea');
-  const previousDisplay=element.style.display;
-  const previousPosition=element.style.position;
-  const previousLeft=element.style.left;
-  const previousTop=element.style.top;
-  element.style.display='block';
-  element.style.position='absolute';
-  element.style.left='0';
-  element.style.top='0';
-  const options={
-    margin:0,
-    filename:fileBaseName()+'.pdf',
-    image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
-  };
-  try{
-    const worker=html2pdf().set(options).from(element).toPdf();
-    const pdf=await worker.get('pdf');
-    return pdf.output('blob');
-  }finally{
-    element.style.display=previousDisplay;
-    element.style.position=previousPosition;
-    element.style.left=previousLeft;
-    element.style.top=previousTop;
-  }
-}
-async function generatePDF(){
-  try{
-    const blob=await createPdfBlob();
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download=fileBaseName()+'.pdf';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-  }catch(error){alert(error.message||'No se pudo generar el PDF.');}
-}
-function downloadBlob(blob,name){
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download=name;
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-function downloadText(){
-  const blob=new Blob([buildText()],{type:'text/plain;charset=utf-8'});
-  downloadBlob(blob,fileBaseName()+'.txt');
-}
-async function shareFiles(){
-  try{
-    const pdfBlob=await createPdfBlob();
-    const txtBlob=new Blob([buildText()],{type:'text/plain;charset=utf-8'});
-    const files=[
-      new File([pdfBlob],fileBaseName()+'.pdf',{type:'application/pdf'}),
-      new File([txtBlob],fileBaseName()+'.txt',{type:'text/plain'})
-    ];
-    if(navigator.canShare&&navigator.canShare({files})&&navigator.share){
-      await navigator.share({title:'Croquis de Ruidos Molestos',text:'Croquis y datos del procedimiento.',files});
-    }else{
-      downloadBlob(pdfBlob,fileBaseName()+'.pdf');
-      downloadBlob(txtBlob,fileBaseName()+'.txt');
-      alert('Este navegador no permite compartir ambos archivos directamente. Se descargaron el PDF y el TXT para que puedas adjuntarlos.');
-    }
-  }catch(error){
-    if(error.name!=='AbortError') alert(error.message||'No se pudieron compartir los archivos.');
-  }
+function generatePDF(){
+ids.forEach(id=>{
+const value=document.getElementById(id).value.trim();
+document.getElementById('p'+id.charAt(0).toUpperCase()+id.slice(1)).textContent=value;
+});
+// La fecha se obtiene automáticamente del celular al generar cada PDF.
+document.getElementById('pFecha').textContent=getPhoneLocalDate();
+const pdfImage=document.getElementById('pImagen');
+pdfImage.src=imageData||'';
+pdfImage.style.display=imageData?'block':'none';
+window.print();
 }
 </script>
 </body>
