@@ -291,6 +291,12 @@ function getDate() {
   }).format(new Date());
 }
 
+// CONVERTIR INFORMACIÓN A MAYÚSCULAS
+
+function upper(value) {
+  return String(value || '-').toLocaleUpperCase('es-CL');
+}
+
 // INVALIDAR PDF AL MODIFICAR DATOS
 
 function invalidatePDF() {
@@ -338,7 +344,7 @@ document.getElementById('mapImage')
 
 });
 
-// IMAGEN CUADRADA SIN DEFORMAR
+// IMAGEN CUADRADA
 
 function createSquareImage(data){
 
@@ -393,10 +399,7 @@ function createSquareImage(data){
 
 }
 
-// DATOS ALINEADOS
-// COLUMNA 1: ETIQUETA
-// COLUMNA 2: DOS PUNTOS
-// COLUMNA 3: INFORMACIÓN
+// DATOS ALINEADOS Y EN MAYÚSCULAS
 
 function drawField(doc,label,value,y){
 
@@ -408,11 +411,11 @@ function drawField(doc,label,value,y){
   doc.setFontSize(10);
   doc.setTextColor(0);
 
-  doc.text(label,labelX,y);
+  doc.text(upper(label),labelX,y);
   doc.text(':',colonX,y);
 
   const lines = doc.splitTextToSize(
-    String(value || '-'),
+    upper(value),
     150
   );
 
@@ -422,14 +425,22 @@ function drawField(doc,label,value,y){
 
 }
 
-// BRÚJULA DE OCHO PUNTAS
+// BRÚJULA CORREGIDA
+// DESPLAZADA A LA DERECHA
+// W COMPLETAMENTE VISIBLE
+// NO SE SUPERPONE CON LA FOTOGRAFÍA
 
 function drawCompass(doc){
 
-  const cx = 190;
+  // Centro desplazado hacia la derecha
+  const cx = 192;
   const cy = 104;
-  const outer = 11;
-  const inner = 3;
+
+  // Tamaño ajustado
+  const outer = 9;
+  const inner = 2.5;
+
+  // OCHO PUNTAS
 
   for(let i=0;i<8;i++){
 
@@ -458,16 +469,41 @@ function drawCompass(doc){
     );
   }
 
+  // CENTRO
+
   doc.setFillColor(0);
   doc.circle(cx,cy,1.2,'F');
 
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(6.5);
+  // PUNTOS CARDINALES
 
-  doc.text('N',cx,cy-15,{align:'center'});
-  doc.text('S',cx,cy+18,{align:'center'});
-  doc.text('W',cx-15,cy+1,{align:'center'});
-  doc.text('O',cx+15,cy+1,{align:'center'});
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7);
+
+  const cardinalDistance = 14;
+
+  doc.text(
+    'N',
+    cx,cy-cardinalDistance,
+    {align:'center'}
+  );
+
+  doc.text(
+    'S',
+    cx,cy+cardinalDistance+3,
+    {align:'center'}
+  );
+
+  doc.text(
+    'W',
+    cx-cardinalDistance,cy+2,
+    {align:'center'}
+  );
+
+  doc.text(
+    'O',
+    cx+cardinalDistance,cy+2,
+    {align:'center'}
+  );
 
 }
 
@@ -554,7 +590,7 @@ async function generatePDF(){
       document.getElementById('citacion').value,y
     );
 
-    // IMAGEN CUADRADA 150 x 150 MM
+    // FOTOGRAFÍA CUADRADA 150 X 150 MM
 
     const photoX = 25;
     const photoY = 78;
@@ -600,14 +636,9 @@ async function generatePDF(){
 
     drawCompass(doc);
 
-    // =================================
-    // DATOS INFERIORES CORREGIDOS
-    // TODOS EN FILAS SEPARADAS
-    // =================================
+    // DATOS INFERIORES
 
     let bottom = 236;
-
-    // RECLAMANTE
 
     bottom = drawField(
       doc,
@@ -616,16 +647,12 @@ async function generatePDF(){
       bottom
     );
 
-    // DIRECCIÓN
-
     bottom = drawField(
       doc,
       'DIRECCIÓN',
       document.getElementById('direccion').value,
       bottom
     );
-
-    // RUT
 
     bottom = drawField(
       doc,
@@ -634,9 +661,6 @@ async function generatePDF(){
       bottom
     );
 
-    // TELÉFONO
-    // AHORA VA DEBAJO DE RUT
-
     bottom = drawField(
       doc,
       'TELÉFONO',
@@ -644,8 +668,9 @@ async function generatePDF(){
       bottom
     );
 
-    // INSPECTOR
-    // AHORA VA DEBAJO DE TELÉFONO
+    // DOS ESPACIOS ADICIONALES ANTES DEL INSPECTOR
+
+    bottom += 10;
 
     bottom = drawField(
       doc,
@@ -654,7 +679,7 @@ async function generatePDF(){
       bottom
     );
 
-    // ARCHIVO PDF
+    // NOMBRE DEL ARCHIVO
 
     const citacion = document.getElementById('citacion')
       .value.trim()
@@ -662,6 +687,8 @@ async function generatePDF(){
 
     const filename =
       'Croquis_'+(citacion || 'Ruidos_Molestos')+'.pdf';
+
+    // CREAR PDF
 
     pdfBlob = doc.output('blob');
 
@@ -671,7 +698,7 @@ async function generatePDF(){
       {type:'application/pdf'}
     );
 
-    // DESCARGAR PDF
+    // DESCARGAR
 
     downloadPDF();
 
