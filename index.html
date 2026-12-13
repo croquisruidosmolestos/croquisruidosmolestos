@@ -94,60 +94,50 @@ input, select {
 #archivo {display:none;}
 .oculto-pdf {display:block;}
 
-/* ========== ESTILO DEL PDF — FORMATO EXACTO ========== */
+/* ========== FORMATO EXACTO DEL PDF ========== */
 .pdf-pagina {
     background:#fff;
     color:#000;
     padding:30px 40px;
     width:210mm;
     font-size:14px;
-    line-height:2;
+    line-height:1.8;
 }
 
-.pdf-encabezado {
+.pdf-header {
     display:flex;
     justify-content:space-between;
-    align-items:flex-start;
-    margin-bottom:20px;
     font-size:13px;
+    margin-bottom:30px;
 }
 
-.pdf-titulo {
+.pdf-title {
     text-align:center;
     font-size:22px;
     font-weight:bold;
-    margin:25px 0;
-    text-transform:uppercase;
-    letter-spacing:1px;
+    margin-bottom:30px;
 }
 
-.pdf-datos {
+.pdf-linea {
     font-size:14px;
-    margin-bottom:20px;
-}
-
-.pdf-datos span.etiqueta {
-    display:inline-block;
-    min-width:140px;
-    font-weight:500;
+    margin:2px 0;
 }
 
 .pdf-imagen {
-    width:100%;
-    height:auto;
-    margin:10px 0 25px 0;
-    border:1px solid #eee;
+    width:auto;
+    max-width:100%;
+    margin:15px 0;
+    display:block;
 }
 
-.pdf-reclamante {
+.pdf-fila-datos {
     display:flex;
     justify-content:space-between;
-    font-size:14px;
-    line-height:2;
+    max-width:100%;
 }
 
 .pdf-col-izq {}
-.pdf-col-der {text-align:right;}
+.pdf-col-der {}
 
 @media print {
     .oculto-pdf {display:none !important;}
@@ -204,7 +194,7 @@ input, select {
             <input type="text" id="c7">
         </div>
         <div class="grupo">
-            <label>Teléfono :</label>
+            <label>Telefono :</label>
             <input type="text" id="c8">
         </div>
     </div>
@@ -231,54 +221,42 @@ input, select {
     <div class="pie">© PAGU 2022.<br>Todos los derechos reservados.</div>
 </div>
 
-<!-- ========== PLANTILLA DEL PDF — FORMATO EXACTO ========== -->
+<!-- ========== PLANTILLA PDF — EXACTA ========== -->
 <div id="plantilla-pdf" style="display:none;">
     <div class="pdf-pagina">
-        <!-- Encabezado -->
-        <div class="pdf-encabezado">
+        <div class="pdf-header">
             <div>
-                <strong>I. MUNICIPALIDAD DE LAS CONDES</strong><br>
+                I. MUNICIPALIDAD DE LAS CONDES<br>
                 DIRECCIÓN DE SEGURIDAD PÚBLICA
             </div>
-            <div>
-                <strong>Fecha:</strong> <span id="pdf-fecha"></span>
-            </div>
+            <div>Fecha: <span id="pdf-fecha"></span></div>
         </div>
 
-        <!-- Título -->
-        <h1 class="pdf-titulo">CROQUIS DE RUIDOS MOLESTOS</h1>
+        <div class="pdf-title">CROQUIS DE RUIDOS MOLESTOS</div>
 
-        <!-- Datos denunciado -->
-        <div class="pdf-datos">
-            <span class="etiqueta">COMETIDA EN</span>: <span id="pdf-v1"></span><br>
-            <span class="etiqueta">DENUNCIADO</span>: <span id="pdf-v2"></span><br>
-            <span class="etiqueta">RUT</span>: <span id="pdf-v3"></span><br>
-            <span class="etiqueta">INFRACCIÓN Nº</span>: <span id="pdf-v4"></span>
-        </div>
+        <div class="pdf-linea">COMETIDA EN  : <span id="pdf-v1"></span></div>
+        <div class="pdf-linea">DENUNCIADO   : <span id="pdf-v2"></span></div>
+        <div class="pdf-linea">RUT          : <span id="pdf-v3"></span></div>
+        <div class="pdf-linea">INFRACCION Nº: <span id="pdf-v4"></span></div>
 
-        <!-- Imagen del croquis -->
-        <img id="pdf-imagen" class="pdf-imagen" alt="Croquis">
+        <img id="pdf-imagen" class="pdf-imagen" alt="">
 
-        <!-- Datos reclamante con teléfono a la derecha -->
-        <div class="pdf-reclamante">
+        <div class="pdf-fila-datos">
             <div class="pdf-col-izq">
-                <span class="etiqueta">RECLAMANTE</span>: <span id="pdf-v5"></span><br>
-                <span class="etiqueta">DIRECCIÓN</span>: <span id="pdf-v6"></span><br>
-                <span class="etiqueta">RUT</span>: <span id="pdf-v7"></span>
+                <div class="pdf-linea">RECLAMANTE   : <span id="pdf-v5"></span></div>
+                <div class="pdf-linea">DIRECCIÓN    : <span id="pdf-v6"></span></div>
+                <div class="pdf-linea">RUT          : <span id="pdf-v7"></span></div>
             </div>
             <div class="pdf-col-der">
-                <strong>TELEFONO:</strong> <span id="pdf-v8"></span>
+                <div class="pdf-linea">TELEFONO : <span id="pdf-v8"></span></div>
             </div>
         </div>
 
-        <div style="margin-top:5px;">
-            <span class="etiqueta">INSPECTOR</span>: <span id="pdf-v9"></span>
-        </div>
+        <div class="pdf-linea">INSPECTOR    : <span id="pdf-v9"></span></div>
     </div>
 </div>
 
 <script>
-// Fecha formato: dd / mm / aaaa
 function obtenerFecha() {
     const f = new Date();
     const d = f.getDate().toString().padStart(2, '0');
@@ -287,7 +265,6 @@ function obtenerFecha() {
     return d + ' / ' + m + ' / ' + a;
 }
 
-// Cargar imagen
 const btnImg = document.getElementById('btn-img');
 const inputImg = document.getElementById('archivo');
 const vistaImg = document.getElementById('vista-img');
@@ -310,7 +287,6 @@ inputImg.addEventListener('change', e => {
     }
 });
 
-// Generar PDF
 document.getElementById('btn-generar').addEventListener('click', () => {
     document.getElementById('pdf-fecha').textContent = obtenerFecha();
     
