@@ -7,9 +7,7 @@
 <title>Croquis de Ruidos Molestos</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -19,7 +17,7 @@ body {
 }
 
 main {
-  width: min(100%, 760px);
+  width: min(100%,760px);
   margin: auto;
   padding: 22px 6% 30px;
 }
@@ -60,9 +58,7 @@ input, select {
   font-size: 17px;
 }
 
-.inspector {
-  margin-top: 22px;
-}
+.inspector { margin-top: 22px; }
 
 .upload {
   display: flex;
@@ -72,7 +68,7 @@ input, select {
 }
 
 .upload label {
-  width: min(100%, 470px);
+  width: min(100%,470px);
   text-align: center;
   background: #0867f5;
   border-radius: 60px;
@@ -81,9 +77,7 @@ input, select {
   cursor: pointer;
 }
 
-.upload input {
-  display: none;
-}
+.upload input { display: none; }
 
 #imageStatus {
   margin-top: 18px;
@@ -116,9 +110,7 @@ button {
   background: linear-gradient(110deg,#3688f7,#9652ef);
 }
 
-.share {
-  background: #168b47;
-}
+.share { background: #168b47; }
 
 button:disabled {
   opacity: .4;
@@ -137,18 +129,9 @@ footer {
 }
 
 @media(max-width:520px) {
-  main {
-    padding: 18px 7% 25px;
-  }
-
-  .form-grid {
-    gap: 16px 12px;
-  }
-
-  input, select {
-    height: 60px;
-    font-size: 16px;
-  }
+  main { padding: 18px 7% 25px; }
+  .form-grid { gap: 16px 12px; }
+  input,select { height: 60px; font-size: 16px; }
 }
 </style>
 </head>
@@ -212,7 +195,6 @@ footer {
 </div>
 
 <div class="field inspector">
-
 <label for="inspector">Inspector:</label>
 
 <select id="inspector">
@@ -233,18 +215,13 @@ footer {
 <option>Edgardo Colivoro</option>
 <option>Pablo Pincheira</option>
 </select>
-
 </div>
 
 <div class="upload">
 
 <label for="mapImage">CARGAR CROQUIS</label>
 
-<input
-  id="mapImage"
-  type="file"
-  accept="image/*"
->
+<input id="mapImage" type="file" accept="image/*">
 
 <div id="imageStatus">SIN IMAGEN</div>
 
@@ -252,20 +229,11 @@ footer {
 
 </div>
 
-<button
-  class="generate"
-  id="generateBtn"
-  type="button"
->
+<button class="generate" id="generateBtn" type="button">
 GENERAR Y DESCARGAR PDF
 </button>
 
-<button
-  class="share"
-  id="shareBtn"
-  type="button"
-  disabled
->
+<button class="share" id="shareBtn" type="button" disabled>
 COMPARTIR PDF
 </button>
 
@@ -280,633 +248,564 @@ Todos los derechos reservados.
 
 </main>
 
-<!-- GENERADOR DE PDF -->
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 
 <script>
 
-// CAMPOS DEL FORMULARIO
+// CAMPOS
 
 const ids = [
-  'cometida',
-  'denunciado',
-  'rutDenunciado',
-  'citacion',
-  'reclamante',
-  'direccion',
-  'rutReclamante',
-  'telefono',
-  'inspector'
+'cometida',
+'denunciado',
+'rutDenunciado',
+'citacion',
+'reclamante',
+'direccion',
+'rutReclamante',
+'telefono',
+'inspector'
 ];
 
 let imageData = null;
 let pdfBlob = null;
 let pdfFile = null;
 
-// CARGAR CROQUIS
+// CARGAR FOTOGRAFÍA
 
 document.getElementById('mapImage')
 .addEventListener('change', function() {
 
-  const file = this.files && this.files[0];
+const file = this.files && this.files[0];
 
-  if (!file) return;
+if (!file) return;
 
-  if (!file.type.startsWith('image/')) {
-    alert('Selecciona una imagen válida.');
-    this.value = '';
-    return;
-  }
+if (!file.type.startsWith('image/')) {
+alert('Selecciona una imagen válida.');
+this.value = '';
+return;
+}
 
-  const reader = new FileReader();
+const reader = new FileReader();
 
-  reader.onload = function(e) {
+reader.onload = function(e) {
 
-    imageData = e.target.result;
+imageData = e.target.result;
 
-    const preview =
-      document.getElementById('imagePreview');
+const preview = document.getElementById('imagePreview');
 
-    preview.onload = function() {
+preview.onload = function() {
+preview.style.display = 'block';
 
-      preview.style.display = 'block';
+document.getElementById('imageStatus').textContent =
+'Croquis cargado: ' + file.name;
+};
 
-      document.getElementById('imageStatus')
-      .textContent = 'Croquis cargado: ' + file.name;
+preview.src = imageData;
 
-    };
+invalidatePDF();
 
-    preview.src = imageData;
+};
 
-    invalidatePDF();
-
-  };
-
-  reader.onerror = function() {
-    alert('No se pudo leer la imagen.');
-  };
-
-  reader.readAsDataURL(file);
+reader.readAsDataURL(file);
 
 });
 
-// INVALIDAR PDF ANTERIOR SI CAMBIAN LOS DATOS
+// FECHA AUTOMÁTICA
+
+function getDate() {
+
+return new Intl.DateTimeFormat('es-CL', {
+day:'numeric',
+month:'numeric',
+year:'numeric'
+}).format(new Date());
+
+}
+
+// INVALIDAR PDF SI CAMBIAN LOS DATOS
 
 function invalidatePDF() {
 
-  pdfBlob = null;
-  pdfFile = null;
+pdfBlob = null;
+pdfFile = null;
 
-  document.getElementById('shareBtn').disabled = true;
-
-}
-
-// FECHA AUTOMÁTICA DEL CELULAR
-
-function getPhoneLocalDate() {
-
-  return new Intl.DateTimeFormat('es-CL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(new Date());
+document.getElementById('shareBtn').disabled = true;
 
 }
 
-// CONVERTIR IMAGEN PARA EL PDF
+// CONVERTIR FOTO
 
 function convertImage(data) {
 
-  return new Promise((resolve, reject) => {
+return new Promise((resolve,reject) => {
 
-    const img = new Image();
+const img = new Image();
 
-    img.onload = function() {
+img.onload = function() {
 
-      const maxSize = 2000;
+const maxSize = 2400;
 
-      let width = img.width;
-      let height = img.height;
+let w = img.width;
+let h = img.height;
 
-      const scale = Math.min(
-        1,
-        maxSize / Math.max(width, height)
-      );
+const scale = Math.min(1,maxSize/Math.max(w,h));
 
-      width = Math.round(width * scale);
-      height = Math.round(height * scale);
+w = Math.round(w*scale);
+h = Math.round(h*scale);
 
-      const canvas = document.createElement('canvas');
+const canvas = document.createElement('canvas');
 
-      canvas.width = width;
-      canvas.height = height;
+canvas.width = w;
+canvas.height = h;
 
-      const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = '#ffffff';
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(0,0,w,h);
 
-      ctx.fillRect(0, 0, width, height);
+ctx.drawImage(img,0,0,w,h);
 
-      ctx.drawImage(img, 0, 0, width, height);
+resolve(canvas.toDataURL('image/jpeg',0.96));
 
-      resolve(
-        canvas.toDataURL('image/jpeg', 0.94)
-      );
+};
 
-    };
+img.onerror = () => reject(
+new Error('No se pudo cargar la fotografía.')
+);
 
-    img.onerror = function() {
-      reject(new Error('Error al procesar el croquis.'));
-    };
+img.src = data;
 
-    img.src = data;
-
-  });
+});
 
 }
 
-// ESCRIBIR TEXTO CON AJUSTE AUTOMÁTICO
+// ESCRIBIR DATOS
 
-function writeField(doc, label, value, x, y, maxWidth) {
+function field(doc,label,value,x,y,width) {
 
-  const text = String(value || '-');
+const content = String(value || '-');
 
-  const lines = doc.splitTextToSize(
-    label + ' ' + text,
-    maxWidth
-  );
+const lines = doc.splitTextToSize(
+label + content,
+width
+);
 
-  doc.text(lines, x, y);
+doc.text(lines,x,y);
 
-  return y + (lines.length * 5.3) + 1;
+return y + lines.length*5.1;
 
 }
 
-// ROSA DE LOS VIENTOS
+// BRÚJULA ORIGINAL DE OCHO PUNTAS
 
 function drawCompass(doc) {
 
-  const cx = 191;
-  const cy = 110;
-  const r = 13;
+const cx = 191;
+const cy = 97;
+const outer = 13;
+const inner = 3.5;
 
-  doc.setDrawColor(0);
-  doc.setFillColor(0);
+// Estrella de ocho puntas
 
-  doc.setLineWidth(0.5);
+for(let i=0;i<8;i++) {
 
-  // Puntas principales
+const angle = -Math.PI/2 + i*Math.PI/4;
 
-  doc.triangle(
-    cx, cy-r,
-    cx-2, cy,
-    cx+2, cy,
-    'F'
-  );
+const tipX = cx + Math.cos(angle)*outer;
+const tipY = cy + Math.sin(angle)*outer;
 
-  doc.triangle(
-    cx, cy+r,
-    cx-2, cy,
-    cx+2, cy,
-    'F'
-  );
+const sideAngle1 = angle - 0.20;
+const sideAngle2 = angle + 0.20;
 
-  doc.triangle(
-    cx-r, cy,
-    cx, cy-2,
-    cx, cy+2,
-    'F'
-  );
+const base1X = cx + Math.cos(sideAngle1)*inner;
+const base1Y = cy + Math.sin(sideAngle1)*inner;
 
-  doc.triangle(
-    cx+r, cy,
-    cx, cy-2,
-    cx, cy+2,
-    'F'
-  );
+const base2X = cx + Math.cos(sideAngle2)*inner;
+const base2Y = cy + Math.sin(sideAngle2)*inner;
 
-  // Puntas diagonales
+doc.setFillColor(i%2===0 ? 0 : 255);
+doc.setDrawColor(0);
 
-  doc.line(cx-9, cy-9, cx, cy);
-  doc.line(cx+9, cy-9, cx, cy);
-  doc.line(cx-9, cy+9, cx, cy);
-  doc.line(cx+9, cy+9, cx, cy);
+doc.triangle(
+tipX,tipY,
+base1X,base1Y,
+base2X,base2Y,
+'FD'
+);
 
-  // Letras
+// Líneas centrales
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.5);
+doc.setLineWidth(0.25);
 
-  doc.text('N', cx, cy-r-3, {align:'center'});
-  doc.text('S', cx, cy+r+5, {align:'center'});
-  doc.text('W', cx-r-4, cy+1, {align:'center'});
-  doc.text('O', cx+r+4, cy+1, {align:'center'});
+doc.line(cx,cy,tipX,tipY);
 
 }
 
-// GENERAR PDF
+// Centro
+
+doc.setFillColor(0);
+doc.circle(cx,cy,1.4,'F');
+
+// Letras de orientación
+
+doc.setFont('helvetica','normal');
+doc.setFontSize(6.5);
+doc.setTextColor(0);
+
+doc.text('N',cx,cy-17,{align:'center'});
+doc.text('S',cx,cy+19,{align:'center'});
+doc.text('W',cx-17,cy+1.5,{align:'center'});
+doc.text('O',cx+17,cy+1.5,{align:'center'});
+
+}
+
+// GENERAR DOCUMENTO
 
 async function generatePDF() {
 
-  const button =
-    document.getElementById('generateBtn');
+const button = document.getElementById('generateBtn');
+const status = document.getElementById('status');
+
+try {
+
+button.disabled = true;
+status.textContent = 'Generando documento...';
 
-  const status =
-    document.getElementById('status');
-
-  try {
-
-    button.disabled = true;
-
-    status.textContent = 'Generando PDF...';
-
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-
-      throw new Error(
-        'No se pudo cargar jsPDF. Revisa tu conexión a Internet.'
-      );
-
-    }
-
-    const { jsPDF } = window.jspdf;
-
-    const doc = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4',
-      compress: true
-    });
-
-    const pageWidth = 210;
-
-    // --------------------------------
-    // ENCABEZADO ORIGINAL
-    // --------------------------------
+if(!window.jspdf) {
+throw new Error('No se pudo cargar jsPDF. Revisa Internet.');
+}
 
-    doc.setTextColor(0);
-    doc.setFont('helvetica', 'normal');
+const {jsPDF} = window.jspdf;
 
-    doc.setFontSize(10);
+const doc = new jsPDF({
+orientation:'portrait',
+unit:'mm',
+format:'a4',
+compress:true
+});
 
-    doc.text(
-      'I. MUNICIPALIDAD DE LAS CONDES',
-      11,
-      9
-    );
+const pageWidth = 210;
 
-    doc.text(
-      'DIRECCIÓN DE SEGURIDAD PÚBLICA',
-      4,
-      14
-    );
+// --------------------------------
+// ENCABEZADO
+// --------------------------------
 
-    doc.setFontSize(9);
+doc.setTextColor(0);
+doc.setFont('helvetica','normal');
+doc.setFontSize(10);
 
-    doc.text(
-      'Fecha:    ' + getPhoneLocalDate(),
-      203,
-      9,
-      {align:'right'}
-    );
+doc.text(
+'I. MUNICIPALIDAD DE LAS CONDES',
+11,9
+);
 
-    // --------------------------------
-    // TITULO
-    // --------------------------------
+doc.text(
+'DIRECCIÓN DE SEGURIDAD PÚBLICA',
+4,14
+);
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(17);
+doc.setFontSize(9);
 
-    doc.text(
-      'CROQUIS DE RUIDOS MOLESTOS',
-      pageWidth / 2,
-      34,
-      {align:'center'}
-    );
+doc.text(
+'Fecha:    '+getDate(),
+203,9,
+{align:'right'}
+);
 
-    // --------------------------------
-    // DATOS DEL DENUNCIADO
-    // --------------------------------
+// --------------------------------
+// TÍTULO
+// --------------------------------
 
-    doc.setFontSize(10);
+doc.setFontSize(17);
 
-    let y = 49;
+doc.text(
+'CROQUIS DE RUIDOS MOLESTOS',
+pageWidth/2,
+34,
+{align:'center'}
+);
 
-    y = writeField(
-      doc,
-      'COMETIDA EN :',
-      document.getElementById('cometida').value,
-      7,
-      y,
-      190
-    );
+// --------------------------------
+// DATOS DEL DENUNCIADO
+// --------------------------------
 
-    y = writeField(
-      doc,
-      'DENUNCIADO :',
-      document.getElementById('denunciado').value,
-      7,
-      y,
-      190
-    );
+doc.setFontSize(10);
 
-    y = writeField(
-      doc,
-      'RUT :',
-      document.getElementById('rutDenunciado').value,
-      7,
-      y,
-      190
-    );
-
-    y = writeField(
-      doc,
-      'INFRACCION Nº :',
-      document.getElementById('citacion').value,
-      7,
-      y,
-      190
-    );
+let y = 49;
 
-    // --------------------------------
-    // CROQUIS GRANDE Y CENTRADO
-    // --------------------------------
+y = field(
+doc,'COMETIDA EN : ',
+document.getElementById('cometida').value,
+7,y,190
+);
 
-    const imageTop = 80;
+y = field(
+doc,'DENUNCIADO      : ',
+document.getElementById('denunciado').value,
+7,y,190
+);
 
-    const imageWidth = 145;
-    const imageHeight = 178;
+y = field(
+doc,'RUT        : ',
+document.getElementById('rutDenunciado').value,
+7,y,190
+);
 
-    if (imageData) {
-
-      const jpg = await convertImage(imageData);
+y = field(
+doc,'INFRACCION Nº : ',
+document.getElementById('citacion').value,
+7,y,190
+);
 
-      const properties = doc.getImageProperties(jpg);
-
-      // Mantener proporción original
-
-      const ratio = Math.min(
-        imageWidth / properties.width,
-        imageHeight / properties.height
-      );
+// --------------------------------
+// FOTOGRAFÍA AMPLIADA
+// --------------------------------
 
-      const finalWidth = properties.width * ratio;
-      const finalHeight = properties.height * ratio;
+// Posición y tamaño similares al PDF original.
 
-      // Centrado horizontal
-
-      const x = (pageWidth - finalWidth) / 2;
+const photoX = 29;
+const photoY = 80;
+const photoW = 145;
+const photoH = 180;
 
-      // Centrado vertical
-
-      const imageY =
-        imageTop + (imageHeight - finalHeight) / 2;
+if(imageData) {
 
-      doc.addImage(
-        jpg,
-        'JPEG',
-        x,
-        imageY,
-        finalWidth,
-        finalHeight,
-        undefined,
-        'FAST'
-      );
+const jpg = await convertImage(imageData);
 
-    } else {
-
-      doc.setFontSize(11);
-
-      doc.text(
-        'SIN CROQUIS ADJUNTO',
-        pageWidth / 2,
-        imageTop + 90,
-        {align:'center'}
-      );
+const prop = doc.getImageProperties(jpg);
 
-    }
+// Mantener proporciones de la fotografía
 
-    // --------------------------------
-    // ROSA DE LOS VIENTOS
-    // --------------------------------
+const ratio = Math.min(
+photoW/prop.width,
+photoH/prop.height
+);
 
-    drawCompass(doc);
+const finalW = prop.width*ratio;
+const finalH = prop.height*ratio;
 
-    // --------------------------------
-    // DATOS DEL RECLAMANTE
-    // --------------------------------
+// Centrar fotografía
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
+const x = photoX + (photoW-finalW)/2;
+const yy = photoY + (photoH-finalH)/2;
 
-    let bottomY = 265;
+doc.addImage(
+jpg,
+'JPEG',
+x,
+yy,
+finalW,
+finalH,
+undefined,
+'FAST'
+);
 
-    bottomY = writeField(
-      doc,
-      'RECLAMANTE :',
-      document.getElementById('reclamante').value,
-      7,
-      bottomY,
-      195
-    );
+} else {
 
-    bottomY = writeField(
-      doc,
-      'DIRECCIÓN :',
-      document.getElementById('direccion').value,
-      7,
-      bottomY,
-      195
-    );
+doc.setFontSize(11);
 
-    // RUT Y TELEFONO EN LA MISMA LINEA
-
-    const rut =
-      document.getElementById('rutReclamante').value || '-';
-
-    const telefono =
-      document.getElementById('telefono').value || '-';
-
-    doc.text(
-      'RUT        :   ' + rut,
-      7,
-      bottomY
-    );
-
-    doc.text(
-      'TELEFONO :',
-      101,
-      bottomY
-    );
-
-    doc.text(
-      telefono,
-      140,
-      bottomY
-    );
-
-    bottomY += 6;
-
-    // INSPECTOR
-
-    doc.text(
-      'INSPECTOR :   ' +
-      (document.getElementById('inspector').value || '-'),
-      7,
-      bottomY
-    );
-
-    // --------------------------------
-    // GENERAR ARCHIVO PDF
-    // --------------------------------
-
-    const citacion =
-      document.getElementById('citacion')
-      .value.trim()
-      .replace(/[^a-zA-Z0-9_-]/g, '_');
-
-    const filename =
-      'Croquis_' +
-      (citacion || 'Ruidos_Molestos') +
-      '.pdf';
-
-    pdfBlob = doc.output('blob');
-
-    pdfFile = new File(
-      [pdfBlob],
-      filename,
-      {type:'application/pdf'}
-    );
-
-    // DESCARGA AUTOMATICA
-
-    downloadPDF();
-
-    document.getElementById('shareBtn').disabled = false;
-
-    status.textContent =
-      'PDF generado correctamente. Documento listo para compartir.';
-
-  } catch(error) {
-
-    console.error(error);
-
-    status.textContent = 'Error: ' + error.message;
-
-    alert(error.message);
-
-  } finally {
-
-    button.disabled = false;
-
-  }
+doc.text(
+'SIN CROQUIS ADJUNTO',
+photoX+photoW/2,
+photoY+90,
+{align:'center'}
+);
 
 }
 
 // --------------------------------
-// DESCARGAR PDF
+// BRÚJULA A LA DERECHA
 // --------------------------------
+
+drawCompass(doc);
+
+// --------------------------------
+// DATOS INFERIORES
+// --------------------------------
+
+doc.setFont('helvetica','normal');
+doc.setFontSize(10);
+
+let bottom = 267;
+
+doc.text(
+'RECLAMANTE :   '+
+(document.getElementById('reclamante').value || '-'),
+7,bottom
+);
+
+bottom += 6;
+
+doc.text(
+'DIRECCIÓN   :   '+
+(document.getElementById('direccion').value || '-'),
+7,bottom
+);
+
+bottom += 6;
+
+doc.text(
+'RUT          :   '+
+(document.getElementById('rutReclamante').value || '-'),
+7,bottom
+);
+
+doc.text(
+'TELEFONO :',
+101,bottom
+);
+
+doc.text(
+document.getElementById('telefono').value || '-',
+140,bottom
+);
+
+bottom += 6;
+
+doc.text(
+'INSPECTOR :   '+
+(document.getElementById('inspector').value || '-'),
+7,bottom
+);
+
+// --------------------------------
+// CREAR ARCHIVO PDF
+// --------------------------------
+
+const citacion =
+document.getElementById('citacion')
+.value.trim()
+.replace(/[^a-zA-Z0-9_-]/g,'_');
+
+const filename =
+'Croquis_'+(citacion || 'Ruidos_Molestos')+'.pdf';
+
+pdfBlob = doc.output('blob');
+
+pdfFile = new File(
+[pdfBlob],
+filename,
+{type:'application/pdf'}
+);
+
+// DESCARGA
+
+downloadPDF();
+
+document.getElementById('shareBtn').disabled = false;
+
+status.textContent =
+'PDF creado correctamente. Listo para compartir.';
+
+} catch(error) {
+
+console.error(error);
+
+status.textContent = error.message;
+
+alert(error.message);
+
+} finally {
+
+button.disabled = false;
+
+}
+
+}
+
+// DESCARGAR PDF
 
 function downloadPDF() {
 
-  if (!pdfBlob || !pdfFile) return;
+if(!pdfBlob || !pdfFile) return;
 
-  const url = URL.createObjectURL(pdfBlob);
+const url = URL.createObjectURL(pdfBlob);
 
-  const link = document.createElement('a');
+const link = document.createElement('a');
 
-  link.href = url;
-  link.download = pdfFile.name;
+link.href = url;
+link.download = pdfFile.name;
 
-  document.body.appendChild(link);
+document.body.appendChild(link);
 
-  link.click();
+link.click();
 
-  link.remove();
+link.remove();
 
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 60000);
+setTimeout(()=>{
+URL.revokeObjectURL(url);
+},60000);
 
 }
 
-// --------------------------------
-// COMPARTIR POR WHATSAPP Y OTRAS APPS
-// --------------------------------
+// COMPARTIR PDF
 
 async function sharePDF() {
 
-  if (!pdfFile) {
+if(!pdfFile) {
+alert('Primero debes generar el PDF.');
+return;
+}
 
-    alert('Primero debes generar el PDF.');
+try {
 
-    return;
+if(
+navigator.share &&
+navigator.canShare &&
+navigator.canShare({files:[pdfFile]})
+) {
 
-  }
+await navigator.share({
 
-  try {
+files:[pdfFile],
 
-    if (
-      navigator.share &&
-      navigator.canShare &&
-      navigator.canShare({files:[pdfFile]})
-    ) {
+title:'Croquis de Ruidos Molestos',
 
-      await navigator.share({
+text:'Documento PDF'
 
-        files:[pdfFile],
+});
 
-        title:'Croquis de Ruidos Molestos',
+} else {
 
-        text:'Documento PDF'
+downloadPDF();
 
-      });
-
-    } else {
-
-      downloadPDF();
-
-      alert(
-        'El PDF fue descargado. Puedes adjuntarlo desde WhatsApp.'
-      );
-
-    }
-
-  } catch(error) {
-
-    if (error.name !== 'AbortError') {
-
-      console.error(error);
-
-      alert('No se pudo compartir el PDF.');
-
-    }
-
-  }
+alert(
+'El PDF fue descargado. Puedes adjuntarlo en WhatsApp.'
+);
 
 }
 
-// --------------------------------
-// ACTIVAR BOTONES
-// --------------------------------
+} catch(error) {
+
+if(error.name!=='AbortError') {
+
+console.error(error);
+
+alert('No se pudo compartir el PDF.');
+
+}
+
+}
+
+}
+
+// BOTONES
 
 document.getElementById('generateBtn')
-.addEventListener('click', generatePDF);
+.addEventListener('click',generatePDF);
 
 document.getElementById('shareBtn')
-.addEventListener('click', sharePDF);
+.addEventListener('click',sharePDF);
 
-// --------------------------------
-// DETECTAR CAMBIOS EN LOS DATOS
-// --------------------------------
+// ACTUALIZAR SI CAMBIAN DATOS
 
-ids.forEach(id => {
+ids.forEach(id=>{
 
-  const element = document.getElementById(id);
+const element = document.getElementById(id);
 
-  element.addEventListener('input', invalidatePDF);
+element.addEventListener('input',invalidatePDF);
 
-  element.addEventListener('change', invalidatePDF);
+element.addEventListener('change',invalidatePDF);
 
 });
 
