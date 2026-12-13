@@ -89,9 +89,9 @@ footer{text-align:center;font-size:clamp(17px,3.8vw,25px);line-height:1.25;margi
     <div>RUT : <span id="pRutDenunciado"></span></div>
     <div>INFRACCION Nº : <span id="pCitacion"></span></div>
   </div>
-  <div style="display:flex;align-items:flex-start;gap:20px;margin:22px 0">
-    <img id="pImagen" alt="Croquis" style="width:78%;max-height:560px;object-fit:contain">
-    <div style="font-size:13px;text-align:center;line-height:1.8">N<br>✦<br>W&nbsp;&nbsp;&nbsp;&nbsp;O<br>✦<br>S</div>
+  <div style="position:relative;margin:22px 0;min-height:300px">
+    <img id="pImagen" alt="Croquis" style="display:block;width:82%;max-height:560px;object-fit:contain;margin:0 auto">
+    <div style="position:absolute;right:0;top:8px;font-size:13px;text-align:center;line-height:1.8">N<br>✦<br>W&nbsp;&nbsp;&nbsp;&nbsp;O<br>✦<br>S</div>
   </div>
   <div style="font-size:16px;line-height:1.55;margin-top:18px">
     <div>RECLAMANTE : <span id="pReclamante"></span></div>
@@ -117,14 +117,22 @@ document.getElementById('mapImage').addEventListener('change',function(){
   };
   reader.readAsDataURL(file);
 });
+function getPhoneLocalDate(){
+  // Usa la fecha y zona horaria local configurada en el celular o navegador.
+  return new Intl.DateTimeFormat('es-CL', {
+    day:'2-digit', month:'2-digit', year:'numeric'
+  }).format(new Date());
+}
 function generatePDF(){
   ids.forEach(id=>{
     const value=document.getElementById(id).value.trim();
     document.getElementById('p'+id.charAt(0).toUpperCase()+id.slice(1)).textContent=value;
   });
-  document.getElementById('pFecha').textContent=new Date().toLocaleDateString('es-CL');
-  document.getElementById('pImagen').src=imageData||'';
-  document.getElementById('pImagen').style.display=imageData?'block':'none';
+  // La fecha se obtiene automáticamente del celular al generar cada PDF.
+  document.getElementById('pFecha').textContent=getPhoneLocalDate();
+  const pdfImage=document.getElementById('pImagen');
+  pdfImage.src=imageData||'';
+  pdfImage.style.display=imageData?'block':'none';
   window.print();
 }
 </script>
