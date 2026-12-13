@@ -3,811 +3,577 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Croquis de Ruidos Molestos</title>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
-  margin: 0;
-  background: #000;
-  color: white;
-  font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 15px;
+    background: #e5e5e5;
+    font-family: Arial, sans-serif;
 }
 
-main {
-  width: min(100%,760px);
-  margin: auto;
-  padding: 22px 6% 30px;
+.panel {
+    max-width: 600px;
+    margin: 0 auto 20px;
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
 }
 
-h1 {
-  font-size: 23px;
-  font-weight: 500;
-  text-align: center;
-  margin: 6px 0 25px;
+.panel h2 {
+    text-align: center;
 }
 
-h2 {
-  font-size: 19px;
-  font-weight: 500;
-  margin: 24px 0 17px;
+.panel label {
+    display: block;
+    font-weight: bold;
+    margin-top: 10px;
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.field label {
-  display: block;
-  font-size: 19px;
-  margin-bottom: 8px;
-}
-
-input, select {
-  width: 100%;
-  height: 62px;
-  border: 0;
-  border-radius: 7px;
-  background: white;
-  color: #111;
-  padding: 10px;
-  font-size: 17px;
-}
-
-.inspector { margin-top: 22px; }
-
-.upload {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 26px 0;
-}
-
-.upload label {
-  width: min(100%,470px);
-  text-align: center;
-  background: #0867f5;
-  border-radius: 60px;
-  padding: 17px;
-  font-size: 24px;
-  cursor: pointer;
-}
-
-.upload input { display: none; }
-
-#imageStatus {
-  margin-top: 18px;
-  font-size: 18px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-#imagePreview {
-  display: none;
-  max-width: 100%;
-  max-height: 400px;
-  object-fit: contain;
-  margin: 18px auto;
+.panel input {
+    width: 100%;
+    padding: 11px;
+    margin-top: 5px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
 }
 
 button {
-  display: block;
-  width: 100%;
-  margin: 18px auto;
-  border: 0;
-  border-radius: 50px;
-  padding: 17px;
-  color: white;
-  font-size: 19px;
-  cursor: pointer;
+    width: 100%;
+    padding: 14px;
+    background: #0867f5;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    margin-top: 12px;
 }
 
-.generate {
-  background: linear-gradient(110deg,#3688f7,#9652ef);
+.documento-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 15px;
 }
 
-.share { background: #168b47; }
-
-button:disabled {
-  opacity: .4;
+#documento {
+    width: 210mm;
+    height: 297mm;
+    background: white;
+    margin: auto;
+    padding: 11mm 12mm;
+    color: #111;
+    overflow: hidden;
+    position: relative;
 }
 
-#status {
-  text-align: center;
-  margin: 15px 0;
-  font-size: 16px;
+/* ENCABEZADO */
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 11pt;
+    line-height: 1.3;
 }
 
-footer {
-  text-align: center;
-  font-size: 18px;
-  margin-top: 25px;
+.fecha {
+    white-space: nowrap;
+    text-align: right;
 }
 
-@media(max-width:520px) {
-  main { padding: 18px 7% 25px; }
-  .form-grid { gap: 16px 12px; }
-  input,select { height: 60px; font-size: 16px; }
+/* TITULO */
+
+.titulo {
+    text-align: center;
+    font-size: 19pt;
+    font-weight: normal;
+    margin-top: 12mm;
+    margin-bottom: 10mm;
+}
+
+/* DATOS SUPERIORES */
+
+.datos-superiores {
+    font-size: 12pt;
+    line-height: 1.42;
+    margin-bottom: 7mm;
+}
+
+.fila {
+    display: flex;
+    align-items: baseline;
+}
+
+.etiqueta {
+    width: 40mm;
+    flex-shrink: 0;
+}
+
+.valor {
+    flex: 1;
+}
+
+/* ZONA DEL MAPA Y BRUJULA */
+
+.zona-croquis {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5mm;
+    margin-top: 2mm;
+    margin-bottom: 6mm;
+}
+
+/* FOTO CUADRADA */
+
+.mapa {
+    width: 132mm;
+    height: 132mm;
+    flex-shrink: 0;
+    background: #eee;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mapa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.sin-imagen {
+    color: #777;
+    text-align: center;
+    padding: 15px;
+    font-size: 12pt;
+}
+
+/* BRUJULA */
+
+.brujula {
+    width: 40mm;
+    height: 48mm;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.brujula svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* DATOS INFERIORES */
+
+.datos-finales {
+    font-size: 11.5pt;
+    line-height: 1.5;
+    margin-top: 3mm;
+}
+
+.telefono {
+    display: flex;
+    align-items: baseline;
+    gap: 4mm;
+}
+
+.telefono .etiqueta {
+    width: 36mm;
+}
+
+@media screen {
+    #documento {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+@media print {
+    body {
+        padding: 0;
+        background: white;
+    }
+
+    .panel {
+        display: none;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<main>
+<div class="panel">
 
-<h1>Croquis de Ruidos Molestos</h1>
+<h2>Croquis de Ruidos Molestos</h2>
 
-<form id="croquisForm">
+<label>Cometida en:</label>
+<input id="cometida" placeholder="Dirección del denunciado">
 
-<div class="form-grid">
+<label>Denunciado:</label>
+<input id="denunciado" placeholder="Nombre del denunciado">
 
-<div class="field">
-<label for="cometida">Cometida en:</label>
-<input id="cometida">
-</div>
+<label>RUT denunciado:</label>
+<input id="rut" placeholder="RUT">
 
-<div class="field">
-<label for="denunciado">Denunciado:</label>
-<input id="denunciado">
-</div>
+<label>Infracción Nº:</label>
+<input id="infraccion" placeholder="Número de infracción">
 
-<div class="field">
-<label for="rutDenunciado">Rut:</label>
-<input id="rutDenunciado">
-</div>
+<label>Reclamante:</label>
+<input id="reclamante" placeholder="Nombre del reclamante">
 
-<div class="field">
-<label for="citacion">Citación N°:</label>
-<input id="citacion">
-</div>
+<label>Dirección reclamante:</label>
+<input id="direccion" placeholder="Dirección">
 
-</div>
+<label>RUT reclamante:</label>
+<input id="rutReclamante" placeholder="RUT reclamante">
 
-<h2>DATOS RECLAMANTE</h2>
+<label>Teléfono:</label>
+<input id="telefono" placeholder="Teléfono">
 
-<div class="form-grid">
+<label>Inspector:</label>
+<input id="inspector" placeholder="Nombre del inspector">
 
-<div class="field">
-<label for="reclamante">Reclamante:</label>
-<input id="reclamante">
-</div>
+<label>Fotografía del mapa:</label>
+<input type="file" id="imagen" accept="image/*">
 
-<div class="field">
-<label for="direccion">Dirección:</label>
-<input id="direccion">
-</div>
-
-<div class="field">
-<label for="rutReclamante">Rut:</label>
-<input id="rutReclamante">
-</div>
-
-<div class="field">
-<label for="telefono">Teléfono:</label>
-<input id="telefono" type="tel">
-</div>
-
-</div>
-
-<div class="field inspector">
-<label for="inspector">Inspector:</label>
-
-<select id="inspector">
-<option value="">Seleccione</option>
-<option>Nelson Moscoso</option>
-<option>Sofia Gallardo</option>
-<option>Hector Aillañir</option>
-<option>Juan Medina</option>
-<option>Bryan Muñoz</option>
-<option>Wladimir Muñoz</option>
-<option>Alejandro Parra</option>
-<option>Jorge Lara</option>
-<option>Jose Morales</option>
-<option>Marcos Olivares</option>
-<option>Rodrigo Sanchez</option>
-<option>Raul Sanchez</option>
-<option>Giovani Seguel</option>
-<option>Edgardo Colivoro</option>
-<option>Pablo Pincheira</option>
-</select>
-</div>
-
-<div class="upload">
-
-<label for="mapImage">CARGAR CROQUIS</label>
-
-<input id="mapImage" type="file" accept="image/*">
-
-<div id="imageStatus">SIN IMAGEN</div>
-
-<img id="imagePreview" alt="Vista previa del croquis">
-
-</div>
-
-<button class="generate" id="generateBtn" type="button">
-GENERAR Y DESCARGAR PDF
+<button onclick="actualizar()">
+ACTUALIZAR DOCUMENTO
 </button>
 
-<button class="share" id="shareBtn" type="button" disabled>
-COMPARTIR PDF
+<button onclick="descargarPDF()">
+DESCARGAR PDF
 </button>
 
-<div id="status"></div>
+</div>
 
-</form>
+<div class="documento-contenedor">
 
-<footer>
-© PAGU 2022.<br>
-Todos los derechos reservados.
-</footer>
+<div id="documento">
 
-</main>
+    <!-- ENCABEZADO -->
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+    <div class="encabezado">
+
+        <div>
+            I. MUNICIPALIDAD DE LAS CONDES<br>
+            DIRECCIÓN DE SEGURIDAD PÚBLICA
+        </div>
+
+        <div class="fecha">
+            Fecha: <span id="fecha"></span>
+        </div>
+
+    </div>
+
+    <!-- TITULO -->
+
+    <div class="titulo">
+        CROQUIS DE RUIDOS MOLESTOS
+    </div>
+
+    <!-- DATOS DEL DENUNCIADO -->
+
+    <div class="datos-superiores">
+
+        <div class="fila">
+            <span class="etiqueta">COMETIDA EN :</span>
+            <span class="valor" id="vCometida"></span>
+        </div>
+
+        <div class="fila">
+            <span class="etiqueta">DENUNCIADO</span>
+            <span class="valor" id="vDenunciado"></span>
+        </div>
+
+        <div class="fila">
+            <span class="etiqueta">RUT :</span>
+            <span class="valor" id="vRut"></span>
+        </div>
+
+        <div class="fila">
+            <span class="etiqueta">INFRACCION Nº :</span>
+            <span class="valor" id="vInfraccion"></span>
+        </div>
+
+    </div>
+
+    <!-- MAPA CUADRADO Y BRUJULA -->
+
+    <div class="zona-croquis">
+
+        <div class="mapa">
+
+            <img id="vistaImagen" style="display:none">
+
+            <div class="sin-imagen" id="sinImagen">
+                IMAGEN DEL CROQUIS
+            </div>
+
+        </div>
+
+        <!-- ROSA DE LOS VIENTOS DE OCHO PUNTAS -->
+
+        <div class="brujula">
+
+            <svg viewBox="0 0 120 145"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <!-- PUNTAS PRINCIPALES -->
+
+                <g stroke="black" stroke-width="1">
+
+                    <!-- NORTE -->
+                    <path d="M60 8 L68 62 L60 54 L52 62"
+                          fill="black"/>
+
+                    <!-- SUR -->
+                    <path d="M60 137 L68 83 L60 91 L52 83"
+                          fill="black"/>
+
+                    <!-- ESTE -->
+                    <path d="M112 72 L65 80 L73 72 L65 64"
+                          fill="black"/>
+
+                    <!-- OESTE -->
+                    <path d="M8 72 L55 64 L47 72 L55 80"
+                          fill="black"/>
+
+                    <!-- PUNTAS DIAGONALES -->
+
+                    <path d="M24 28 L53 65 L43 57 Z"
+                          fill="black"/>
+
+                    <path d="M96 28 L67 65 L77 57 Z"
+                          fill="black"/>
+
+                    <path d="M24 116 L53 79 L43 87 Z"
+                          fill="black"/>
+
+                    <path d="M96 116 L67 79 L77 87 Z"
+                          fill="black"/>
+
+                    <!-- CENTRO BLANCO Y NEGRO -->
+
+                    <path d="M60 54 L73 72 L60 91 L47 72 Z"
+                          fill="white"/>
+
+                    <path d="M60 54 L60 72 L47 72 Z"
+                          fill="black"/>
+
+                    <path d="M60 54 L73 72 L60 72 Z"
+                          fill="white"/>
+
+                    <path d="M47 72 L60 72 L60 91 Z"
+                          fill="black"/>
+
+                    <path d="M60 72 L73 72 L60 91 Z"
+                          fill="white"/>
+
+                </g>
+
+                <!-- LETRAS CARDINALES -->
+
+                <g font-family="serif"
+                   font-size="12"
+                   font-weight="bold"
+                   text-anchor="middle"
+                   fill="black">
+
+                    <text x="60" y="10">N</text>
+                    <text x="60" y="145">S</text>
+                    <text x="5" y="76">W</text>
+                    <text x="115" y="76">O</text>
+
+                </g>
+
+            </svg>
+
+        </div>
+
+    </div>
+
+    <!-- DATOS DEL RECLAMANTE -->
+
+    <div class="datos-finales">
+
+        <div class="fila">
+            <span class="etiqueta">RECLAMANTE :</span>
+            <span class="valor" id="vReclamante"></span>
+        </div>
+
+        <div class="fila">
+            <span class="etiqueta">DIRECCIÓN :</span>
+            <span class="valor" id="vDireccion"></span>
+        </div>
+
+        <div class="fila telefono">
+
+            <span class="etiqueta">RUT :</span>
+            <span class="valor" id="vRutReclamante"></span>
+
+            <span>TELEFONO :</span>
+            <span id="vTelefono"></span>
+
+        </div>
+
+        <div class="fila">
+            <span class="etiqueta">INSPECTOR :</span>
+            <span class="valor" id="vInspector"></span>
+        </div>
+
+    </div>
+
+</div>
+</div>
 
 <script>
 
-// CAMPOS
+// FECHA AUTOMATICA DEL CELULAR
 
-const ids = [
-'cometida',
-'denunciado',
-'rutDenunciado',
-'citacion',
-'reclamante',
-'direccion',
-'rutReclamante',
-'telefono',
-'inspector'
-];
+function ponerFecha() {
 
-let imageData = null;
-let pdfBlob = null;
-let pdfFile = null;
+    const ahora = new Date();
 
-// CARGAR FOTOGRAFÍA
+    const dia = String(ahora.getDate()).padStart(2, "0");
+    const mes = String(ahora.getMonth() + 1).padStart(2, "0");
+    const anio = ahora.getFullYear();
 
-document.getElementById('mapImage')
-.addEventListener('change', function() {
-
-const file = this.files && this.files[0];
-
-if (!file) return;
-
-if (!file.type.startsWith('image/')) {
-alert('Selecciona una imagen válida.');
-this.value = '';
-return;
+    document.getElementById("fecha").textContent =
+        dia + " / " + mes + " / " + anio;
 }
 
-const reader = new FileReader();
+// ACTUALIZAR DATOS
 
-reader.onload = function(e) {
+function actualizar() {
 
-imageData = e.target.result;
+    const campos = [
+        ["cometida", "vCometida"],
+        ["denunciado", "vDenunciado"],
+        ["rut", "vRut"],
+        ["infraccion", "vInfraccion"],
+        ["reclamante", "vReclamante"],
+        ["direccion", "vDireccion"],
+        ["rutReclamante", "vRutReclamante"],
+        ["telefono", "vTelefono"],
+        ["inspector", "vInspector"]
+    ];
 
-const preview = document.getElementById('imagePreview');
+    campos.forEach(function(campo) {
 
-preview.onload = function() {
-preview.style.display = 'block';
+        document.getElementById(campo[1]).textContent =
+            document.getElementById(campo[0]).value;
 
-document.getElementById('imageStatus').textContent =
-'Croquis cargado: ' + file.name;
-};
+    });
 
-preview.src = imageData;
+    ponerFecha();
+}
 
-invalidatePDF();
+// CARGAR FOTOGRAFIA
 
-};
+document.getElementById("imagen")
+.addEventListener("change", function(e) {
 
-reader.readAsDataURL(file);
+    const archivo = e.target.files[0];
+
+    if (!archivo) return;
+
+    const lector = new FileReader();
+
+    lector.onload = function(evento) {
+
+        const imagen = document.getElementById("vistaImagen");
+
+        imagen.src = evento.target.result;
+
+        imagen.style.display = "block";
+
+        document.getElementById("sinImagen").style.display =
+            "none";
+
+    };
+
+    lector.readAsDataURL(archivo);
 
 });
-
-// FECHA AUTOMÁTICA
-
-function getDate() {
-
-return new Intl.DateTimeFormat('es-CL', {
-day:'numeric',
-month:'numeric',
-year:'numeric'
-}).format(new Date());
-
-}
-
-// INVALIDAR PDF SI CAMBIAN LOS DATOS
-
-function invalidatePDF() {
-
-pdfBlob = null;
-pdfFile = null;
-
-document.getElementById('shareBtn').disabled = true;
-
-}
-
-// CONVERTIR FOTO
-
-function convertImage(data) {
-
-return new Promise((resolve,reject) => {
-
-const img = new Image();
-
-img.onload = function() {
-
-const maxSize = 2400;
-
-let w = img.width;
-let h = img.height;
-
-const scale = Math.min(1,maxSize/Math.max(w,h));
-
-w = Math.round(w*scale);
-h = Math.round(h*scale);
-
-const canvas = document.createElement('canvas');
-
-canvas.width = w;
-canvas.height = h;
-
-const ctx = canvas.getContext('2d');
-
-ctx.fillStyle = '#ffffff';
-ctx.fillRect(0,0,w,h);
-
-ctx.drawImage(img,0,0,w,h);
-
-resolve(canvas.toDataURL('image/jpeg',0.96));
-
-};
-
-img.onerror = () => reject(
-new Error('No se pudo cargar la fotografía.')
-);
-
-img.src = data;
-
-});
-
-}
-
-// ESCRIBIR DATOS
-
-function field(doc,label,value,x,y,width) {
-
-const content = String(value || '-');
-
-const lines = doc.splitTextToSize(
-label + content,
-width
-);
-
-doc.text(lines,x,y);
-
-return y + lines.length*5.1;
-
-}
-
-// BRÚJULA ORIGINAL DE OCHO PUNTAS
-
-function drawCompass(doc) {
-
-const cx = 191;
-const cy = 97;
-const outer = 13;
-const inner = 3.5;
-
-// Estrella de ocho puntas
-
-for(let i=0;i<8;i++) {
-
-const angle = -Math.PI/2 + i*Math.PI/4;
-
-const tipX = cx + Math.cos(angle)*outer;
-const tipY = cy + Math.sin(angle)*outer;
-
-const sideAngle1 = angle - 0.20;
-const sideAngle2 = angle + 0.20;
-
-const base1X = cx + Math.cos(sideAngle1)*inner;
-const base1Y = cy + Math.sin(sideAngle1)*inner;
-
-const base2X = cx + Math.cos(sideAngle2)*inner;
-const base2Y = cy + Math.sin(sideAngle2)*inner;
-
-doc.setFillColor(i%2===0 ? 0 : 255);
-doc.setDrawColor(0);
-
-doc.triangle(
-tipX,tipY,
-base1X,base1Y,
-base2X,base2Y,
-'FD'
-);
-
-// Líneas centrales
-
-doc.setLineWidth(0.25);
-
-doc.line(cx,cy,tipX,tipY);
-
-}
-
-// Centro
-
-doc.setFillColor(0);
-doc.circle(cx,cy,1.4,'F');
-
-// Letras de orientación
-
-doc.setFont('helvetica','normal');
-doc.setFontSize(6.5);
-doc.setTextColor(0);
-
-doc.text('N',cx,cy-17,{align:'center'});
-doc.text('S',cx,cy+19,{align:'center'});
-doc.text('W',cx-17,cy+1.5,{align:'center'});
-doc.text('O',cx+17,cy+1.5,{align:'center'});
-
-}
-
-// GENERAR DOCUMENTO
-
-async function generatePDF() {
-
-const button = document.getElementById('generateBtn');
-const status = document.getElementById('status');
-
-try {
-
-button.disabled = true;
-status.textContent = 'Generando documento...';
-
-if(!window.jspdf) {
-throw new Error('No se pudo cargar jsPDF. Revisa Internet.');
-}
-
-const {jsPDF} = window.jspdf;
-
-const doc = new jsPDF({
-orientation:'portrait',
-unit:'mm',
-format:'a4',
-compress:true
-});
-
-const pageWidth = 210;
-
-// --------------------------------
-// ENCABEZADO
-// --------------------------------
-
-doc.setTextColor(0);
-doc.setFont('helvetica','normal');
-doc.setFontSize(10);
-
-doc.text(
-'I. MUNICIPALIDAD DE LAS CONDES',
-11,9
-);
-
-doc.text(
-'DIRECCIÓN DE SEGURIDAD PÚBLICA',
-4,14
-);
-
-doc.setFontSize(9);
-
-doc.text(
-'Fecha:    '+getDate(),
-203,9,
-{align:'right'}
-);
-
-// --------------------------------
-// TÍTULO
-// --------------------------------
-
-doc.setFontSize(17);
-
-doc.text(
-'CROQUIS DE RUIDOS MOLESTOS',
-pageWidth/2,
-34,
-{align:'center'}
-);
-
-// --------------------------------
-// DATOS DEL DENUNCIADO
-// --------------------------------
-
-doc.setFontSize(10);
-
-let y = 49;
-
-y = field(
-doc,'COMETIDA EN : ',
-document.getElementById('cometida').value,
-7,y,190
-);
-
-y = field(
-doc,'DENUNCIADO      : ',
-document.getElementById('denunciado').value,
-7,y,190
-);
-
-y = field(
-doc,'RUT        : ',
-document.getElementById('rutDenunciado').value,
-7,y,190
-);
-
-y = field(
-doc,'INFRACCION Nº : ',
-document.getElementById('citacion').value,
-7,y,190
-);
-
-// --------------------------------
-// FOTOGRAFÍA AMPLIADA
-// --------------------------------
-
-// Posición y tamaño similares al PDF original.
-
-const photoX = 29;
-const photoY = 80;
-const photoW = 145;
-const photoH = 180;
-
-if(imageData) {
-
-const jpg = await convertImage(imageData);
-
-const prop = doc.getImageProperties(jpg);
-
-// Mantener proporciones de la fotografía
-
-const ratio = Math.min(
-photoW/prop.width,
-photoH/prop.height
-);
-
-const finalW = prop.width*ratio;
-const finalH = prop.height*ratio;
-
-// Centrar fotografía
-
-const x = photoX + (photoW-finalW)/2;
-const yy = photoY + (photoH-finalH)/2;
-
-doc.addImage(
-jpg,
-'JPEG',
-x,
-yy,
-finalW,
-finalH,
-undefined,
-'FAST'
-);
-
-} else {
-
-doc.setFontSize(11);
-
-doc.text(
-'SIN CROQUIS ADJUNTO',
-photoX+photoW/2,
-photoY+90,
-{align:'center'}
-);
-
-}
-
-// --------------------------------
-// BRÚJULA A LA DERECHA
-// --------------------------------
-
-drawCompass(doc);
-
-// --------------------------------
-// DATOS INFERIORES
-// --------------------------------
-
-doc.setFont('helvetica','normal');
-doc.setFontSize(10);
-
-let bottom = 267;
-
-doc.text(
-'RECLAMANTE :   '+
-(document.getElementById('reclamante').value || '-'),
-7,bottom
-);
-
-bottom += 6;
-
-doc.text(
-'DIRECCIÓN   :   '+
-(document.getElementById('direccion').value || '-'),
-7,bottom
-);
-
-bottom += 6;
-
-doc.text(
-'RUT          :   '+
-(document.getElementById('rutReclamante').value || '-'),
-7,bottom
-);
-
-doc.text(
-'TELEFONO :',
-101,bottom
-);
-
-doc.text(
-document.getElementById('telefono').value || '-',
-140,bottom
-);
-
-bottom += 6;
-
-doc.text(
-'INSPECTOR :   '+
-(document.getElementById('inspector').value || '-'),
-7,bottom
-);
-
-// --------------------------------
-// CREAR ARCHIVO PDF
-// --------------------------------
-
-const citacion =
-document.getElementById('citacion')
-.value.trim()
-.replace(/[^a-zA-Z0-9_-]/g,'_');
-
-const filename =
-'Croquis_'+(citacion || 'Ruidos_Molestos')+'.pdf';
-
-pdfBlob = doc.output('blob');
-
-pdfFile = new File(
-[pdfBlob],
-filename,
-{type:'application/pdf'}
-);
-
-// DESCARGA
-
-downloadPDF();
-
-document.getElementById('shareBtn').disabled = false;
-
-status.textContent =
-'PDF creado correctamente. Listo para compartir.';
-
-} catch(error) {
-
-console.error(error);
-
-status.textContent = error.message;
-
-alert(error.message);
-
-} finally {
-
-button.disabled = false;
-
-}
-
-}
 
 // DESCARGAR PDF
 
-function downloadPDF() {
+async function descargarPDF() {
 
-if(!pdfBlob || !pdfFile) return;
+    actualizar();
 
-const url = URL.createObjectURL(pdfBlob);
+    const imagen = document.getElementById("vistaImagen");
 
-const link = document.createElement('a');
+    if (imagen.style.display !== "none" && imagen.src) {
 
-link.href = url;
-link.download = pdfFile.name;
+        try {
+            await imagen.decode();
+        } catch(e) {
+            alert("No se pudo cargar la imagen.");
+            return;
+        }
 
-document.body.appendChild(link);
+    }
 
-link.click();
+    const documento = document.getElementById("documento");
 
-link.remove();
+    const opciones = {
 
-setTimeout(()=>{
-URL.revokeObjectURL(url);
-},60000);
+        margin: 0,
 
-}
+        filename: "Croquis_Ruidos_Molestos.pdf",
 
-// COMPARTIR PDF
+        image: {
+            type: "jpeg",
+            quality: 0.98
+        },
 
-async function sharePDF() {
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            scrollY: 0,
+            windowWidth: 794
+        },
 
-if(!pdfFile) {
-alert('Primero debes generar el PDF.');
-return;
-}
+        jsPDF: {
+            unit: "mm",
+            format: "a4",
+            orientation: "portrait"
+        },
 
-try {
+        pagebreak: {
+            mode: ["avoid-all"]
+        }
 
-if(
-navigator.share &&
-navigator.canShare &&
-navigator.canShare({files:[pdfFile]})
-) {
+    };
 
-await navigator.share({
-
-files:[pdfFile],
-
-title:'Croquis de Ruidos Molestos',
-
-text:'Documento PDF'
-
-});
-
-} else {
-
-downloadPDF();
-
-alert(
-'El PDF fue descargado. Puedes adjuntarlo en WhatsApp.'
-);
+    html2pdf()
+        .set(opciones)
+        .from(documento)
+        .save();
 
 }
 
-} catch(error) {
+// INICIO
 
-if(error.name!=='AbortError') {
-
-console.error(error);
-
-alert('No se pudo compartir el PDF.');
-
-}
-
-}
-
-}
-
-// BOTONES
-
-document.getElementById('generateBtn')
-.addEventListener('click',generatePDF);
-
-document.getElementById('shareBtn')
-.addEventListener('click',sharePDF);
-
-// ACTUALIZAR SI CAMBIAN DATOS
-
-ids.forEach(id=>{
-
-const element = document.getElementById(id);
-
-element.addEventListener('input',invalidatePDF);
-
-element.addEventListener('change',invalidatePDF);
-
-});
+ponerFecha();
+actualizar();
 
 </script>
 
