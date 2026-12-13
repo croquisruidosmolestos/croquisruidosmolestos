@@ -1,3 +1,6 @@
+
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -25,115 +28,128 @@ select{height:72px}
 footer{text-align:center;font-size:clamp(17px,3.8vw,25px);line-height:1.25;margin-top:22px}
 #pdfArea{display:none}
 @media(max-width:520px){
- main{padding:18px 8% 25px}
- .form-grid{gap:20px 24px}
- input,select{height:73px}
+main{padding:18px 8% 25px}
+.form-grid{gap:20px 24px}
+input,select{height:73px}
 }
 @media print{
- body{background:white;color:black}
- main{display:none}
- #pdfArea{display:block;color:#111;background:white;font-family:Arial,sans-serif;padding:10mm}
- @page{size:A4;margin:10mm}
+body{background:white;color:black}
+main{display:none}
+#pdfArea{display:block;color:#111;background:white;font-family:Arial,sans-serif;padding:10mm}
+@page{size:A4;margin:10mm}
 }
 </style>
 </head>
 <body>
 <main>
-  <h1>Croquis de Ruidos Molestos</h1>
-  <form id="croquisForm">
-    <div class="form-grid">
-      <div class="field"><label for="cometida">Cometida en :</label><input id="cometida" autocomplete="street-address"></div>
-      <div class="field"><label for="denunciado">Denunciado :</label><input id="denunciado"></div>
-      <div class="field"><label for="rutDenunciado">Rut :</label><input id="rutDenunciado"></div>
-      <div class="field"><label for="citacion">Citación N°:</label><input id="citacion"></div>
-    </div>
+<h1>Croquis de Ruidos Molestos</h1>
+<form id="croquisForm">
+<div class="form-grid">
+<div class="field"><label for="cometida">Cometida en :</label><input id="cometida" autocomplete="street-address"></div>
+<div class="field"><label for="denunciado">Denunciado :</label><input id="denunciado"></div>
+<div class="field"><label for="rutDenunciado">Rut :</label><input id="rutDenunciado"></div>
+<div class="field"><label for="citacion">Citación N°:</label><input id="citacion"></div>
+</div>
 
-    <h2>DATOS RECLAMANTE</h2>
-    <div class="form-grid">
-      <div class="field"><label for="reclamante">Reclamante :</label><input id="reclamante"></div>
-      <div class="field"><label for="direccion">Dirección :</label><input id="direccion"></div>
-      <div class="field"><label for="rutReclamante">Rut :</label><input id="rutReclamante"></div>
-      <div class="field"><label for="telefono">Telefono :</label><input id="telefono" type="tel"></div>
-    </div>
+<h2>DATOS RECLAMANTE</h2>
+<div class="form-grid">
+<div class="field"><label for="reclamante">Reclamante :</label><input id="reclamante"></div>
+<div class="field"><label for="direccion">Dirección :</label><input id="direccion"></div>
+<div class="field"><label for="rutReclamante">Rut :</label><input id="rutReclamante"></div>
+<div class="field"><label for="telefono">Telefono :</label><input id="telefono" type="tel"></div>
+</div>
 
-    <div class="field inspector">
-      <label for="inspector">Inspector :</label>
-      <select id="inspector">
-        <option value="">Seleccione</option>
-        <option>Nelson Moscoso</option>
-        <option>Otro inspector</option>
-      </select>
-    </div>
+<div class="field inspector">
+<label for="inspector">Inspector :</label>
+<select id="inspector">
+<option value="">Seleccione</option>
+<option>Nelson Moscoso</option>
+<option>Sofia Gallardo</option>
+<option>Hector Aillañir</option>
+<option>Juan Medina </option>
+<option>Bryan Muñoz</option>
+<option>Wladimir Muñoz </option>
+<option>Alejandro Parra</option>
+<option>Jorge Lara</option>
+<option>Jose Morales</option>
+<option>Marcos Olivares</option>
+<option>Rodrigo Sanchez</option>
+<option>Raul Sanchez </option>
+<option>Giovani Seguel</option>
+<option>Edgardo Colivoro</option>
+<option>Pablo Pincheira</option>
+</select>
+</div>
 
-    <div class="upload">
-      <label for="mapImage">Cargar Imagen</label>
-      <input id="mapImage" type="file" accept="image/*">
-      <div id="imageStatus">SIN IMAGEN</div>
-      <img id="imagePreview" alt="Vista previa del croquis">
-    </div>
+<div class="upload">
+<label for="mapImage">Cargar Imagen</label>
+<input id="mapImage" type="file" accept="image/*">
+<div id="imageStatus">SIN IMAGEN</div>
+<img id="imagePreview" alt="Vista previa del croquis">
+</div>
 
-    <button class="generate" type="button" onclick="generatePDF()">GENERAR CROQUIS EN PDF</button>
-  </form>
-  <footer>© PAGU 2022.<br>Todos los derechos reservados.</footer>
+<button class="generate" type="button" onclick="generatePDF()">GENERAR CROQUIS EN PDF</button>
+</form>
+<footer>© PAGU 2022.<br>Todos los derechos reservados.</footer>
 </main>
 
 <section id="pdfArea">
-  <div style="display:flex;justify-content:space-between;font-size:13px">
-    <div><strong>I. MUNICIPALIDAD DE LAS CONDES</strong><br>DIRECCIÓN DE SEGURIDAD PÚBLICA</div>
-    <div>Fecha: <span id="pFecha"></span></div>
-  </div>
-  <h2 style="text-align:center;font-size:24px;margin:45px 0 35px">CROQUIS DE RUIDOS MOLESTOS</h2>
-  <div style="font-size:16px;line-height:1.55">
-    <div>COMETIDA EN : <span id="pCometida"></span></div>
-    <div>DENUNCIADO : <span id="pDenunciado"></span></div>
-    <div>RUT : <span id="pRutDenunciado"></span></div>
-    <div>INFRACCION Nº : <span id="pCitacion"></span></div>
-  </div>
-  <div style="position:relative;margin:22px 0;min-height:300px">
-    <img id="pImagen" alt="Croquis" style="display:block;width:82%;max-height:560px;object-fit:contain;margin:0 auto">
-    <div style="position:absolute;right:0;top:8px;font-size:13px;text-align:center;line-height:1.8">N<br>✦<br>W&nbsp;&nbsp;&nbsp;&nbsp;O<br>✦<br>S</div>
-  </div>
-  <div style="font-size:16px;line-height:1.55;margin-top:18px">
-    <div>RECLAMANTE : <span id="pReclamante"></span></div>
-    <div>DIRECCIÓN : <span id="pDireccion"></span></div>
-    <div>RUT : <span id="pRutReclamante"></span>&nbsp;&nbsp;&nbsp;&nbsp; TELÉFONO : <span id="pTelefono"></span></div>
-    <div>INSPECTOR : <span id="pInspector"></span></div>
-  </div>
+<div style="display:flex;justify-content:space-between;font-size:13px">
+<div><strong>I. MUNICIPALIDAD DE LAS CONDES</strong><br>DIRECCIÓN DE SEGURIDAD PÚBLICA</div>
+<div>Fecha: <span id="pFecha"></span></div>
+</div>
+<h2 style="text-align:center;font-size:24px;margin:45px 0 35px">CROQUIS DE RUIDOS MOLESTOS</h2>
+<div style="font-size:16px;line-height:1.55">
+<div>COMETIDA EN : <span id="pCometida"></span></div>
+<div>DENUNCIADO : <span id="pDenunciado"></span></div>
+<div>RUT : <span id="pRutDenunciado"></span></div>
+<div>INFRACCION Nº : <span id="pCitacion"></span></div>
+</div>
+<div style="position:relative;margin:22px 0;min-height:300px">
+<img id="pImagen" alt="Croquis" style="display:block;width:82%;max-height:560px;object-fit:contain;margin:0 auto">
+<div style="position:absolute;right:0;top:8px;font-size:13px;text-align:center;line-height:1.8">N<br>✦<br>W    O<br>✦<br>S</div>
+</div>
+<div style="font-size:16px;line-height:1.55;margin-top:18px">
+<div>RECLAMANTE : <span id="pReclamante"></span></div>
+<div>DIRECCIÓN : <span id="pDireccion"></span></div>
+<div>RUT : <span id="pRutReclamante"></span>     TELÉFONO : <span id="pTelefono"></span></div>
+<div>INSPECTOR : <span id="pInspector"></span></div>
+</div>
 </section>
 
 <script>
 const ids=['cometida','denunciado','rutDenunciado','citacion','reclamante','direccion','rutReclamante','telefono','inspector'];
 let imageData='';
 document.getElementById('mapImage').addEventListener('change',function(){
-  const file=this.files&&this.files[0];
-  if(!file){imageData='';return}
-  if(!file.type.startsWith('image/')){alert('Selecciona una imagen válida.');this.value='';return}
-  const reader=new FileReader();
-  reader.onload=e=>{
-    imageData=e.target.result;
-    const preview=document.getElementById('imagePreview');
-    preview.src=imageData;preview.style.display='block';
-    document.getElementById('imageStatus').textContent=file.name;
-  };
-  reader.readAsDataURL(file);
+const file=this.files&&this.files[0];
+if(!file){imageData='';return}
+if(!file.type.startsWith('image/')){alert('Selecciona una imagen válida.');this.value='';return}
+const reader=new FileReader();
+reader.onload=e=>{
+imageData=e.target.result;
+const preview=document.getElementById('imagePreview');
+preview.src=imageData;preview.style.display='block';
+document.getElementById('imageStatus').textContent=file.name;
+};
+reader.readAsDataURL(file);
 });
 function getPhoneLocalDate(){
-  // Usa la fecha y zona horaria local configurada en el celular o navegador.
-  return new Intl.DateTimeFormat('es-CL', {
-    day:'2-digit', month:'2-digit', year:'numeric'
-  }).format(new Date());
+// Usa la fecha y zona horaria local configurada en el celular o navegador.
+return new Intl.DateTimeFormat('es-CL', {
+day:'2-digit', month:'2-digit', year:'numeric'
+}).format(new Date());
 }
 function generatePDF(){
-  ids.forEach(id=>{
-    const value=document.getElementById(id).value.trim();
-    document.getElementById('p'+id.charAt(0).toUpperCase()+id.slice(1)).textContent=value;
-  });
-  // La fecha se obtiene automáticamente del celular al generar cada PDF.
-  document.getElementById('pFecha').textContent=getPhoneLocalDate();
-  const pdfImage=document.getElementById('pImagen');
-  pdfImage.src=imageData||'';
-  pdfImage.style.display=imageData?'block':'none';
-  window.print();
+ids.forEach(id=>{
+const value=document.getElementById(id).value.trim();
+document.getElementById('p'+id.charAt(0).toUpperCase()+id.slice(1)).textContent=value;
+});
+// La fecha se obtiene automáticamente del celular al generar cada PDF.
+document.getElementById('pFecha').textContent=getPhoneLocalDate();
+const pdfImage=document.getElementById('pImagen');
+pdfImage.src=imageData||'';
+pdfImage.style.display=imageData?'block':'none';
+window.print();
 }
 </script>
 </body>
