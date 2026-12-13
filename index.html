@@ -338,9 +338,7 @@ document.getElementById('mapImage')
 
 });
 
-// IMAGEN CUADRADA REAL
-// RECORTA AL CENTRO Y LLENA EL CUADRADO
-// SIN DEFORMAR LA FOTOGRAFÍA
+// IMAGEN CUADRADA SIN DEFORMAR
 
 function createSquareImage(data){
 
@@ -359,12 +357,8 @@ function createSquareImage(data){
 
       const ctx = canvas.getContext('2d');
 
-      // Fondo
-
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0,0,size,size);
-
-      // Escala para llenar el cuadrado
 
       const scale = Math.max(
         size/img.width,
@@ -373,8 +367,6 @@ function createSquareImage(data){
 
       const width = img.width*scale;
       const height = img.height*scale;
-
-      // Centrar y recortar sobrantes
 
       const x = (size-width)/2;
       const y = (size-height)/2;
@@ -387,9 +379,7 @@ function createSquareImage(data){
         height
       );
 
-      resolve(
-        canvas.toDataURL('image/jpeg',0.97)
-      );
+      resolve(canvas.toDataURL('image/jpeg',0.97));
 
     };
 
@@ -403,33 +393,27 @@ function createSquareImage(data){
 
 }
 
-// FUNCIÓN PARA ALINEAR TODOS LOS DATOS
-// ETIQUETA, DOS PUNTOS Y VALOR EN COLUMNAS FIJAS
+// DATOS ALINEADOS
+// COLUMNA 1: ETIQUETA
+// COLUMNA 2: DOS PUNTOS
+// COLUMNA 3: INFORMACIÓN
 
-function drawField(doc,label,value,y,options={}){
+function drawField(doc,label,value,y){
 
-  const x = options.x ?? 10;
-  const colonX = options.colonX ?? 43;
-  const valueX = options.valueX ?? 47;
-  const maxWidth = options.maxWidth ?? 150;
+  const labelX = 10;
+  const colonX = 43;
+  const valueX = 47;
 
   doc.setFont('helvetica','normal');
   doc.setFontSize(10);
   doc.setTextColor(0);
 
-  // Etiqueta
-
-  doc.text(label,x,y);
-
-  // Dos puntos en posición fija
-
+  doc.text(label,labelX,y);
   doc.text(':',colonX,y);
-
-  // Información
 
   const lines = doc.splitTextToSize(
     String(value || '-'),
-    maxWidth
+    150
   );
 
   doc.text(lines,valueX,y);
@@ -546,7 +530,7 @@ async function generatePDF(){
       {align:'center'}
     );
 
-    // DATOS SUPERIORES ALINEADOS
+    // DATOS SUPERIORES
 
     let y = 50;
 
@@ -570,8 +554,7 @@ async function generatePDF(){
       document.getElementById('citacion').value,y
     );
 
-    // FOTOGRAFÍA CUADRADA
-    // 150 MM DE ANCHO Y 150 MM DE ALTO
+    // IMAGEN CUADRADA 150 x 150 MM
 
     const photoX = 25;
     const photoY = 78;
@@ -617,69 +600,61 @@ async function generatePDF(){
 
     drawCompass(doc);
 
-    // DATOS INFERIORES ALINEADOS
+    // =================================
+    // DATOS INFERIORES CORREGIDOS
+    // TODOS EN FILAS SEPARADAS
+    // =================================
 
     let bottom = 236;
+
+    // RECLAMANTE
 
     bottom = drawField(
       doc,
       'RECLAMANTE',
       document.getElementById('reclamante').value,
-      bottom,
-      {maxWidth:150}
+      bottom
     );
+
+    // DIRECCIÓN
 
     bottom = drawField(
       doc,
       'DIRECCIÓN',
       document.getElementById('direccion').value,
-      bottom,
-      {maxWidth:150}
+      bottom
     );
 
-    // RUT Y TELÉFONO
-    // ETIQUETAS Y VALORES CON POSICIONES FIJAS
+    // RUT
 
-    doc.setFont('helvetica','normal');
-    doc.setFontSize(10);
-
-    // Primera columna: RUT
-
-    doc.text('RUT',10,bottom);
-    doc.text(':',43,bottom);
-
-    doc.text(
-      document.getElementById('rutReclamante').value || '-',
-      47,bottom
+    bottom = drawField(
+      doc,
+      'RUT',
+      document.getElementById('rutReclamante').value,
+      bottom
     );
 
-    // Segunda columna: TELÉFONO
+    // TELÉFONO
+    // AHORA VA DEBAJO DE RUT
 
-    doc.text('TELÉFONO',112,bottom);
-    doc.text(':',133,bottom);
-
-    const phone = String(
-      document.getElementById('telefono').value || '-'
+    bottom = drawField(
+      doc,
+      'TELÉFONO',
+      document.getElementById('telefono').value,
+      bottom
     );
-
-    doc.text(
-      phone,
-      137,bottom
-    );
-
-    bottom += 6;
 
     // INSPECTOR
+    // AHORA VA DEBAJO DE TELÉFONO
 
     bottom = drawField(
       doc,
       'INSPECTOR',
       document.getElementById('inspector').value,
-      bottom,
-      {maxWidth:150}
+      bottom
     );
 
-    // NOMBRE DEL ARCHIVO
+    // ARCHIVO PDF
 
     const citacion = document.getElementById('citacion')
       .value.trim()
@@ -687,8 +662,6 @@ async function generatePDF(){
 
     const filename =
       'Croquis_'+(citacion || 'Ruidos_Molestos')+'.pdf';
-
-    // CREAR PDF
 
     pdfBlob = doc.output('blob');
 
@@ -698,7 +671,7 @@ async function generatePDF(){
       {type:'application/pdf'}
     );
 
-    // DESCARGAR
+    // DESCARGAR PDF
 
     downloadPDF();
 
