@@ -91,22 +91,22 @@
         }
         #input-file { display: none; }
 
-        /* ========== FORMATO PDF ========== */
+        /* ========== FORMATO PDF — EXACTO ========== */
         .vista-pdf {
             background: #fff;
             color: #000;
-            padding: 30px 40px;
+            padding: 35px 40px;
             width: 210mm;
             min-height: 297mm;
             margin: 0 auto;
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.55;
         }
         .pdf-encabezado {
             display: flex;
             justify-content: space-between;
             font-size: 13px;
-            margin-bottom: 25px;
+            margin-bottom: 30px;
         }
         .pdf-titulo {
             text-align: center;
@@ -117,28 +117,27 @@
         .pdf-fila {
             display: flex;
             align-items: baseline;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
         .pdf-etiqueta {
             min-width: 130px;
             font-weight: bold;
-            text-transform: uppercase;
         }
         .pdf-contenedor-img {
             position: relative;
-            margin: 15px 0;
+            margin: 15px 0 20px 0;
         }
         .pdf-img {
-            max-width: 100%;
+            max-width: 75%;
             height: auto;
             display: none;
         }
         .pdf-brujula {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            width: 70px;
-            height: 70px;
+            top: 0;
+            right: 5px;
+            width: 80px;
+            height: 80px;
         }
         .pdf-fila-doble {
             display: flex;
@@ -225,16 +224,16 @@
     </div>
 </div>
 
-<!-- ============== PLANTILLA PDF ============== -->
+<!-- ============== PLANTILLA PDF — EXACTO ============== -->
 <div id="plantilla-pdf" style="display: none;">
     <div class="vista-pdf">
         <!-- Encabezado -->
         <div class="pdf-encabezado">
             <div>
-                <strong>I. MUNICIPALIDAD DE LAS CONDES</strong><br>
+                I. MUNICIPALIDAD DE LAS CONDES<br>
                 DIRECCIÓN DE SEGURIDAD PÚBLICA
             </div>
-            <div><span style="font-weight:normal;">Fecha:</span> <span id="pdf-fecha"></span></div>
+            <div>Fecha: <span id="pdf-fecha"></span></div>
         </div>
 
         <!-- Título -->
@@ -242,74 +241,74 @@
 
         <!-- Datos denunciado -->
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">COMETIDA EN</span>
-            <span>: </span>
+            <span>COMETIDA EN</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-cometida"></span>
         </div>
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">DENUNCIADO</span>
-            <span>: </span>
+            <span>DENUNCIADO</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-denunciado"></span>
         </div>
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">RUT</span>
-            <span>: </span>
+            <span>RUT</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-rut-den"></span>
         </div>
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">INFRACCION Nº</span>
-            <span>: </span>
+            <span>INFRACCION Nº</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-citacion"></span>
         </div>
 
-        <!-- Imagen con brújula -->
+        <!-- Imagen con brújula exacta -->
         <div class="pdf-contenedor-img">
             <img id="p-imagen" class="pdf-img" alt="Croquis">
             <div class="pdf-brujula">
                 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                    <text x="50" y="12" font-size="10" text-anchor="middle">N</text>
-                    <text x="92" y="53" font-size="10" text-anchor="middle">O</text>
-                    <text x="50" y="95" font-size="10" text-anchor="middle">S</text>
-                    <text x="8" y="53" font-size="10" text-anchor="middle">O</text>
-                    <polygon points="50,8 53,42 50,38 47,42" fill="#000"/>
-                    <polygon points="50,92 53,58 50,62 47,58" fill="#000"/>
-                    <polygon points="8,50 42,47 38,50 42,53" fill="#000"/>
-                    <polygon points="92,50 58,47 62,50 58,53" fill="#000"/>
-                    <circle cx="50" cy="50" r="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
-                    <circle cx="50" cy="50" r="2" fill="#000"/>
+                    <text x="50" y="10" font-size="9" text-anchor="middle">N</text>
+                    <text x="95" y="53" font-size="9" text-anchor="middle">O</text>
+                    <text x="50" y="97" font-size="9" text-anchor="middle">S</text>
+                    <text x="5" y="53" font-size="9" text-anchor="middle">O</text>
+                    <polygon points="50,5 52,45 50,40 48,45" fill="#000"/>
+                    <polygon points="50,95 52,55 50,60 48,55" fill="#000"/>
+                    <polygon points="5,50 45,52 40,50 45,48" fill="#000"/>
+                    <polygon points="95,50 55,52 60,50 55,48" fill="#000"/>
+                    <circle cx="50" cy="50" r="5" fill="#fff" stroke="#000" stroke-width="1"/>
+                    <circle cx="50" cy="50" r="1.5" fill="#000"/>
                 </svg>
             </div>
         </div>
 
         <!-- Datos reclamante -->
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">RECLAMANTE</span>
-            <span>: </span>
+            <span>RECLAMANTE</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-reclamante"></span>
         </div>
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">DIRECCIÓN</span>
-            <span>: </span>
+            <span>DIRECCIÓN</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-direccion"></span>
         </div>
         <div class="pdf-fila pdf-fila-doble">
-            <span class="pdf-etiqueta">RUT</span>
-            <span>: </span>
+            <span>RUT</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-rut-rec"></span>
-            <span class="pdf-etiqueta" style="min-width: 90px; margin-left: 0;">TELÉFONO</span>
-            <span>: </span>
+            <span style="margin-left: 35px;">TELÉFONO</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-telefono"></span>
         </div>
         <div class="pdf-fila">
-            <span class="pdf-etiqueta">INSPECTOR</span>
-            <span>: </span>
+            <span>INSPECTOR</span>
+            <span>&nbsp;&nbsp;:&nbsp;&nbsp;</span>
             <span id="p-inspector"></span>
         </div>
     </div>
 </div>
 
 <script>
-    // ✅ FECHA AUTOMÁTICA — se actualiza sola cada día
+    // ✅ FECHA AUTOMÁTICA FORMATO: dd / mm / aaaa
     function obtenerFecha() {
         const hoy = new Date();
         const d = hoy.getDate().toString().padStart(2,'0');
@@ -342,12 +341,12 @@
         }
     });
 
-    // Generar PDF
+    // Generar PDF — FORMATO EXACTO
     document.getElementById('btn-generar').addEventListener('click', () => {
-        // Actualizar fecha al momento de generar
+        // Fecha actual al generar
         document.getElementById('pdf-fecha').textContent = obtenerFecha();
 
-        // Copiar valores al PDF
+        // Copiar valores
         document.getElementById('p-cometida').textContent = document.getElementById('f-cometida').value;
         document.getElementById('p-denunciado').textContent = document.getElementById('f-denunciado').value;
         document.getElementById('p-rut-den').textContent = document.getElementById('f-rut-den').value;
@@ -361,10 +360,10 @@
         // Generar documento
         const elemento = document.querySelector('.vista-pdf');
         html2pdf().set({
-            margin: 10,
+            margin: [10, 15],
             filename: `CROQUIS_RUIDOS_MOLESTOS_${new Date().toISOString().slice(0,10)}.pdf`,
-            image: { type: 'jpeg', quality: 0.95 },
-            html2canvas: { scale: 1.5, useCORS: true },
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: 'avoid-all' }
         }).from(elemento).save();
