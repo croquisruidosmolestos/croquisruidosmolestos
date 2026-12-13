@@ -13,111 +13,85 @@
             font-family: Arial, sans-serif;
         }
 
-        /* ========== VISTA PANTALLA ========== */
+        /* ========== PANTALLA DE ENTRADA ========== */
         body {
             background-color: #000;
             color: #fff;
-            padding: 20px;
+            padding: 25px;
             max-width: 520px;
             margin: 0 auto;
         }
 
-        .fila-doble {
+        .fila-2col {
             display: flex;
-            gap: 12px;
-            margin-bottom: 15px;
+            justify-content: space-between;
+            margin-bottom: 20px;
         }
-        .columna {
-            flex: 1;
+        .campo-col {
+            width: 48%;
         }
         label {
             display: block;
-            font-size: 18px;
-            margin-bottom: 6px;
+            font-size: 20px;
+            margin-bottom: 8px;
         }
         input, select {
             width: 100%;
-            padding: 12px 14px;
-            font-size: 16px;
+            padding: 14px 12px;
+            font-size: 18px;
             border: none;
             border-radius: 6px;
             background: #fff;
             color: #000;
         }
-        .fila-simple {
-            margin-bottom: 15px;
-        }
         .titulo-seccion {
-            font-size: 18px;
-            margin: 25px 0 10px 0;
-            font-weight: bold;
+            font-size: 20px;
+            margin: 30px 0 15px 0;
         }
-
-        /* Imagen y brújula */
-        .contenedor-imagen {
-            position: relative;
-            margin: 20px 0;
+        .espacio-imagen {
+            text-align: center;
+            margin: 25px 0;
         }
-        .caja-imagen {
-            width: 100%;
-            min-height: 250px;
-            background: #222;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .caja-imagen img {
-            max-width: 100%;
-            height: auto;
-            display: none;
-        }
-        .texto-sin-imagen {
-            font-size: 18px;
-            color: #888;
-        }
-        .brujula {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 32px;
-            line-height: 1;
+        .texto-sin-img {
+            font-size: 22px;
             color: #fff;
+            margin: 15px 0;
         }
-
-        /* Botones */
+        #vista-previa {
+            max-width: 100%;
+            display: none;
+            margin: 0 auto;
+        }
         .btn-cargar {
             width: 100%;
-            padding: 14px;
-            font-size: 22px;
+            padding: 16px;
+            font-size: 26px;
             background: #2563eb;
             color: white;
             border: none;
-            border-radius: 30px;
+            border-radius: 50px;
             cursor: pointer;
-            margin: 10px 0;
         }
         .btn-pdf {
             width: 100%;
-            padding: 14px;
-            font-size: 22px;
+            padding: 16px;
+            font-size: 24px;
             background: linear-gradient(90deg, #2563eb, #7c3aed);
             color: white;
             border: none;
-            border-radius: 30px;
+            border-radius: 50px;
             cursor: pointer;
-            margin: 10px 0 30px;
+            margin: 10px 0 40px;
         }
-        .pie-pagina {
+        .pie {
             text-align: center;
-            font-size: 14px;
-            color: #888;
-            margin-bottom: 40px;
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 30px;
         }
         #input-file { display: none; }
 
-        /* ========== VISTA PDF ========== */
+        /* ========== FORMATO PDF ========== */
         .vista-pdf {
             background: #fff;
             color: #000;
@@ -125,6 +99,7 @@
             min-height: 297mm;
             max-width: 210mm;
             margin: 0 auto;
+            font-size: 15px;
         }
         .pdf-encabezado {
             display: flex;
@@ -138,118 +113,118 @@
             font-weight: bold;
             margin-bottom: 30px;
         }
-        .pdf-datos-fila {
+        .pdf-fila {
             display: flex;
-            margin-bottom: 8px;
-            font-size: 15px;
+            align-items: baseline;
+            margin-bottom: 6px;
         }
         .pdf-etiqueta {
             min-width: 140px;
             font-weight: bold;
         }
-        .pdf-imagen-contenedor {
+        .pdf-contenedor-img {
             position: relative;
             margin: 25px 0;
         }
-        .pdf-imagen {
+        .pdf-img {
             max-width: 100%;
             display: none;
         }
         .pdf-brujula {
             position: absolute;
-            top: 0;
+            top: 20px;
             right: 10px;
-            font-size: 40px;
+            font-size: 0;
+        }
+        .pdf-brujula svg {
+            width: 70px;
+            height: 70px;
         }
         .pdf-fila-doble {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
         }
-        .oculto-en-pdf { display: block; }
+        .oculto-pdf { display: block; }
 
         @media print {
-            .oculto-en-pdf { display: none !important; }
+            .oculto-pdf { display: none !important; }
             body { background: #fff; }
         }
     </style>
 </head>
 <body>
 
-<!-- ============== VISTA QUE SE VE EN PANTALLA ============== -->
-<div id="vista-formulario">
-    <div class="fila-doble">
-        <div class="columna">
+<!-- ============== PANTALLA DE ENTRADA ============== -->
+<div id="formulario">
+    <div class="fila-2col">
+        <div class="campo-col">
             <label>Cometida en :</label>
             <input type="text" id="f-cometida">
         </div>
-        <div class="columna">
+        <div class="campo-col">
             <label>Denunciado :</label>
             <input type="text" id="f-denunciado">
         </div>
     </div>
 
-    <div class="fila-doble">
-        <div class="columna">
+    <div class="fila-2col">
+        <div class="campo-col">
             <label>Rut :</label>
             <input type="text" id="f-rut-den">
         </div>
-        <div class="columna">
+        <div class="campo-col">
             <label>Citación Nº:</label>
             <input type="text" id="f-citacion">
         </div>
     </div>
 
-    <div class="contenedor-imagen">
-        <div class="caja-imagen" id="caja-img">
-            <span class="texto-sin-imagen" id="texto-sin-img">SIN IMAGEN</span>
-            <img id="img-previa" alt="Croquis">
-            <div class="brujula">N<br>W&nbsp;E<br>&nbsp;S</div>
-        </div>
-    </div>
-
     <div class="titulo-seccion">DATOS RECLAMANTE</div>
 
-    <div class="fila-doble">
-        <div class="columna">
+    <div class="fila-2col">
+        <div class="campo-col">
             <label>Reclamante :</label>
             <input type="text" id="f-reclamante">
         </div>
-        <div class="columna">
+        <div class="campo-col">
             <label>Dirección :</label>
             <input type="text" id="f-direccion">
         </div>
     </div>
 
-    <div class="fila-doble">
-        <div class="columna">
+    <div class="fila-2col">
+        <div class="campo-col">
             <label>Rut :</label>
             <input type="text" id="f-rut-rec">
         </div>
-        <div class="columna">
+        <div class="campo-col">
             <label>Telefono :</label>
             <input type="text" id="f-telefono">
         </div>
     </div>
 
-    <div class="fila-simple">
+    <div style="margin-bottom: 20px;">
         <label>Inspector :</label>
         <select id="f-inspector">
             <option value="">Seleccione</option>
             <option value="Nelson Moscoso">Nelson Moscoso</option>
-            <!-- Agrega más aquí -->
         </select>
     </div>
 
-    <button class="btn-cargar" id="btn-archivo">📷 Cargar Imagen</button>
-    <input type="file" id="input-file" accept="image/*">
+    <div class="espacio-imagen">
+        <button class="btn-cargar oculto-pdf" id="btn-archivo">Cargar Imagen</button>
+        <input type="file" id="input-file" accept="image/*">
+        <div class="texto-sin-img" id="texto-sin-img">SIN IMAGEN</div>
+        <img id="vista-previa" alt="Croquis">
+    </div>
 
-    <button class="btn-pdf" id="btn-generar">📄 GENERAR CROQUIS EN PDF</button>
+    <button class="btn-pdf oculto-pdf" id="btn-generar">GENERAR CROQUIS EN PDF</button>
 
-    <div class="pie-pagina">© PAGU 2022. Todos los derechos reservados.</div>
+    <div class="pie oculto-pdf">
+        © PAGU 2022.<br>Todos los derechos reservados.
+    </div>
 </div>
 
-<!-- ============== PLANTILLA QUE VA AL PDF ============== -->
+<!-- ============== PLANTILLA PDF ============== -->
 <div id="plantilla-pdf" style="display: none;">
     <div class="vista-pdf">
         <!-- Encabezado -->
@@ -265,66 +240,86 @@
         <div class="pdf-titulo">CROQUIS DE RUIDOS MOLESTOS</div>
 
         <!-- Datos denunciado -->
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">COMETIDA EN :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">COMETIDA EN</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-cometida"></span>
         </div>
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">DENUNCIADO :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">DENUNCIADO</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-denunciado"></span>
         </div>
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">RUT :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">RUT</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-rut-den"></span>
         </div>
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">INFRACCIÓN Nº :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">INFRACCIÓN Nº</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-citacion"></span>
         </div>
 
         <!-- Imagen con brújula -->
-        <div class="pdf-imagen-contenedor">
-            <img id="p-imagen" class="pdf-imagen" alt="Croquis">
-            <div class="pdf-brujula">N<br>W&nbsp;&nbsp;E<br>&nbsp;&nbsp;S</div>
+        <div class="pdf-contenedor-img">
+            <img id="p-imagen" class="pdf-img" alt="Croquis">
+            <div class="pdf-brujula">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <text x="47" y="12" font-size="10" text-anchor="middle">N</text>
+                    <text x="90" y="53" font-size="10" text-anchor="middle">E</text>
+                    <text x="47" y="95" font-size="10" text-anchor="middle">S</text>
+                    <text x="10" y="53" font-size="10" text-anchor="middle">W</text>
+                    <polygon points="50,5 55,40 50,35 45,40" fill="#000"/>
+                    <polygon points="50,95 55,60 50,65 45,60" fill="#000"/>
+                    <polygon points="5,50 40,45 35,50 40,55" fill="#000"/>
+                    <polygon points="95,50 60,45 65,50 60,55" fill="#000"/>
+                    <circle cx="50" cy="50" r="6" fill="#fff" stroke="#000" stroke-width="1.5"/>
+                </svg>
+            </div>
         </div>
 
         <!-- Datos reclamante -->
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">RECLAMANTE :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">RECLAMANTE</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-reclamante"></span>
         </div>
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">DIRECCIÓN :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">DIRECCIÓN</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-direccion"></span>
         </div>
-        <div class="pdf-datos-fila pdf-fila-doble">
-            <span class="pdf-etiqueta">RUT :</span>
+        <div class="pdf-fila pdf-fila-doble">
+            <span class="pdf-etiqueta">RUT</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-rut-rec"></span>
-            <span class="pdf-etiqueta" style="min-width: 80px; margin-left: 10px;">TELÉFONO :</span>
+            <span class="pdf-etiqueta" style="min-width: 80px; margin-left: 10px;">TELÉFONO</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-telefono"></span>
         </div>
-        <div class="pdf-datos-fila">
-            <span class="pdf-etiqueta">INSPECTOR :</span>
+        <div class="pdf-fila">
+            <span class="pdf-etiqueta">INSPECTOR</span>
+            <span>:&nbsp;&nbsp;</span>
             <span id="p-inspector"></span>
         </div>
     </div>
 </div>
 
 <script>
-    // Fecha actual
+    // Fecha automática
     const hoy = new Date();
     const d = hoy.getDate().toString().padStart(2,'0');
     const m = (hoy.getMonth()+1).toString().padStart(2,'0');
     const a = hoy.getFullYear();
-    document.getElementById('pdf-fecha').textContent = `${d}/${m}/${a}`;
+    document.getElementById('pdf-fecha').textContent = `${d} / ${m} / ${a}`;
 
     // Cargar imagen
     const btnArchivo = document.getElementById('btn-archivo');
     const inputFile = document.getElementById('input-file');
-    const imgPrevia = document.getElementById('img-previa');
+    const vistaPrevia = document.getElementById('vista-previa');
     const textoSinImg = document.getElementById('texto-sin-img');
     const pImagen = document.getElementById('p-imagen');
-    let imagenBase64 = '';
 
     btnArchivo.addEventListener('click', () => inputFile.click());
     inputFile.addEventListener('change', e => {
@@ -332,11 +327,10 @@
         if(file) {
             const reader = new FileReader();
             reader.onload = ev => {
-                imagenBase64 = ev.target.result;
-                imgPrevia.src = imagenBase64;
-                imgPrevia.style.display = 'block';
+                vistaPrevia.src = ev.target.result;
+                vistaPrevia.style.display = 'block';
                 textoSinImg.style.display = 'none';
-                pImagen.src = imagenBase64;
+                pImagen.src = ev.target.result;
                 pImagen.style.display = 'block';
             };
             reader.readAsDataURL(file);
@@ -349,14 +343,14 @@
         document.getElementById('p-cometida').textContent = document.getElementById('f-cometida').value;
         document.getElementById('p-denunciado').textContent = document.getElementById('f-denunciado').value;
         document.getElementById('p-rut-den').textContent = document.getElementById('f-rut-den').value;
-        document.getElementById('p-citacion').textContent = document.getElementById('f-citacion').value || document.getElementById('f-citacion').value;
+        document.getElementById('p-citacion').textContent = document.getElementById('f-citacion').value;
         document.getElementById('p-reclamante').textContent = document.getElementById('f-reclamante').value;
         document.getElementById('p-direccion').textContent = document.getElementById('f-direccion').value;
         document.getElementById('p-rut-rec').textContent = document.getElementById('f-rut-rec').value;
         document.getElementById('p-telefono').textContent = document.getElementById('f-telefono').value;
         document.getElementById('p-inspector').textContent = document.getElementById('f-inspector').value;
 
-        // Generar
+        // Generar documento
         const elemento = document.querySelector('.vista-pdf');
         html2pdf().set({
             margin: 15,
