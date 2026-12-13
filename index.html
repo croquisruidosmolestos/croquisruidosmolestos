@@ -1,13 +1,191 @@
-I. MUNICIPALIDAD DE LAS CONDES DIRECCIÓN DE SEGURIDAD PÚBLICA
-Fecha:
-13 / 12 / 2026
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
 
-CROQUIS DE RUIDOS MOLESTOS
+/* ========== PANTALLA DE INGRESO ========== */
+body {background:#000; color:#fff; padding:25px; max-width:520px; margin:0 auto;}
+.fila-2col {display:flex; justify-content:space-between; margin-bottom:16px; gap:12px;}
+.col {width:48%;}
+label {display:block; font-size:20px; margin-bottom:8px;}
+input, select {width:100%; padding:14px; font-size:18px; border:none; border-radius:4px; background:#fff; color:#000;}
+h3 {font-size:20px; margin:25px 0 15px; font-weight:normal;}
+.area-imagen {text-align:center; margin:25px 0;}
+#vista-previa {max-width:100%; display:none; margin:10px auto;}
+.texto-sin-img {font-size:20px; color:#fff; margin:15px 0;}
+.btn-cargar, .btn-pdf {width:80%; padding:18px; font-size:22px; border:none; border-radius:50px; cursor:pointer; margin:12px auto; display:block;}
+.btn-cargar {background:#0066ff; color:#fff;}
+.btn-pdf {background:linear-gradient(90deg, #3366ff, #9933ff); color:#fff; margin-top:10px;}
+.pie {text-align:center; margin-top:40px; font-size:18px; color:#fff; line-height:1.5;}
+#archivo {display:none;}
+.oculto-en-pdf {display:block;}
 
-COMETIDA EN : Calle Toledo 883 DENUNCIADO : Matias Galetovic Streeter RUT : 19889890-2 INFRACCIÓN Nº : 43700253
+/* ========== FORMATO DEL PDF — EXACTO ========== */
+.pdf-pagina {
+    background:#fff;
+    color:#000;
+    padding:25px;
+    width:210mm;
+    font-size:14px;
+    line-height:1.6;
+}
+.pdf-imagen {max-width:80%; margin:15px 0; display:block;}
 
-[IMAGEN DEL CROQUIS]
+@media print {
+    .oculto-en-pdf {display:none !important;}
+    body {background:#fff;}
+}
+</style>
+</head>
+<body>
 
-RECLAMANTE : Pia valentina añazco gonzalez DIRECCIÓN : Calle toledo 891 RUT : 17189471-9
-TELEFONO :
-951497282 INSPECTOR : Nelson Moscoso
+<!-- ============== FORMULARIO ============== -->
+<div id="form" class="oculto-en-pdf">
+    <div class="fila-2col">
+        <div class="col">
+            <label>Cometida en :</label>
+            <input type="text" id="f1">
+        </div>
+        <div class="col">
+            <label>Denunciado :</label>
+            <input type="text" id="f2">
+        </div>
+    </div>
+
+    <div class="fila-2col">
+        <div class="col">
+            <label>Rut denunciado :</label>
+            <input type="text" id="f3">
+        </div>
+        <div class="col">
+            <label>Infracción Nº:</label>
+            <input type="text" id="f4">
+        </div>
+    </div>
+
+    <div class="area-imagen">
+        <button class="btn-cargar" id="btn-cargar-img">Cargar Imagen</button>
+        <input type="file" id="archivo" accept="image/*">
+        <div class="texto-sin-img" id="sin-img">SIN IMAGEN</div>
+        <img id="vista-previa" alt="Croquis">
+    </div>
+
+    <h3>DATOS RECLAMANTE</h3>
+
+    <div class="fila-2col">
+        <div class="col">
+            <label>Reclamante :</label>
+            <input type="text" id="f5">
+        </div>
+        <div class="col">
+            <label>Dirección :</label>
+            <input type="text" id="f6">
+        </div>
+    </div>
+
+    <div class="fila-2col">
+        <div class="col">
+            <label>Rut reclamante :</label>
+            <input type="text" id="f7">
+        </div>
+        <div class="col">
+            <label>Teléfono :</label>
+            <input type="text" id="f8">
+        </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+        <label>Inspector :</label>
+        <select id="f9">
+            <option value="">Seleccione</option>
+            <option value="Nelson Moscoso">Nelson Moscoso</option>
+        </select>
+    </div>
+
+    <button class="btn-pdf" id="btn-pdf">GENERAR CROQUIS EN PDF</button>
+
+    <div class="pie">© PAGU 2022.<br>Todos los derechos reservados.</div>
+</div>
+
+<!-- ============== PLANTILLA PDF — FORMATO EXACTO ============== -->
+<div id="plantilla" style="display:none;">
+    <div class="pdf-pagina">
+I. MUNICIPALIDAD DE LAS CONDES DIRECCIÓN DE SEGURIDAD PÚBLICA<br>
+Fecha:<br>
+<span id="p-fecha"></span><br><br>
+CROQUIS DE RUIDOS MOLESTOS<br><br>
+COMETIDA EN : <span id="p1"></span> DENUNCIADO : <span id="p2"></span> RUT : <span id="p3"></span> INFRACCIÓN Nº : <span id="p4"></span><br><br>
+
+<img id="p-imagen" class="pdf-imagen" alt="Croquis"><br>
+
+RECLAMANTE : <span id="p5"></span> DIRECCIÓN : <span id="p6"></span> RUT : <span id="p7"></span><br>
+TELEFONO :<br>
+<span id="p8"></span> INSPECTOR : <span id="p9"></span>
+    </div>
+</div>
+
+<script>
+// FECHA — FORMATO: dd / mm / aaaa
+function fechaHoy() {
+    const h = new Date();
+    const d = h.getDate().toString().padStart(2,'0');
+    const m = (h.getMonth()+1).toString().padStart(2,'0');
+    const a = h.getFullYear();
+    return `${d} / ${m} / ${a}`;
+}
+document.getElementById('p-fecha').textContent = fechaHoy();
+
+// CARGAR IMAGEN
+const btnImg = document.getElementById('btn-cargar-img');
+const inputImg = document.getElementById('archivo');
+const vistaImg = document.getElementById('vista-previa');
+const sinImg = document.getElementById('sin-img');
+const pImg = document.getElementById('p-imagen');
+
+btnImg.addEventListener('click', () => inputImg.click());
+inputImg.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+            vistaImg.src = ev.target.result;
+            vistaImg.style.display = 'block';
+            sinImg.style.display = 'none';
+            pImg.src = ev.target.result;
+            pImg.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// GENERAR PDF — FORMATO EXACTO
+document.getElementById('btn-pdf').addEventListener('click', () => {
+    document.getElementById('p-fecha').textContent = fechaHoy();
+    
+    document.getElementById('p1').textContent = document.getElementById('f1').value;
+    document.getElementById('p2').textContent = document.getElementById('f2').value;
+    document.getElementById('p3').textContent = document.getElementById('f3').value;
+    document.getElementById('p4').textContent = document.getElementById('f4').value;
+    document.getElementById('p5').textContent = document.getElementById('f5').value;
+    document.getElementById('p6').textContent = document.getElementById('f6').value;
+    document.getElementById('p7').textContent = document.getElementById('f7').value;
+    document.getElementById('p8').textContent = document.getElementById('f8').value;
+    document.getElementById('p9').textContent = document.getElementById('f9').value;
+
+    const elemento = document.querySelector('.pdf-pagina');
+    html2pdf().set({
+        margin: 0,
+        filename: `CROQUIS_RUIDOS_MOLESTOS_${new Date().toISOString().slice(0,10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(elemento).save();
+});
+</script>
+
+</body>
+</html>
